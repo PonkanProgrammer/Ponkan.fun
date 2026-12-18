@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第1回 身内フォトナ大会 | ponkan.fun</title>
-<meta name="description" content="12/19(土)・20(日) 20:00〜 身内だけのフォトナ大会。マジのリロード、ドゥームなし。">
+<meta name="description" content="12/19(土)予選・20(日)トーナメント 20:00〜 身内だけのフォトナ大会。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@500;800;900&family=Anton&display=swap" rel="stylesheet">
@@ -109,6 +109,19 @@ footer small{display:block;margin-top:10px;font-size:12px;color:#4A4766}
 .players .av span{display:flex;width:100%;height:100%;border-radius:50%;background:var(--ink);color:#fff;align-items:center;justify-content:center;font-family:'Anton',sans-serif;font-size:24px}
 .players b{font-size:22px;font-weight:900;word-break:break-all}
 .players-note{margin-top:24px;font-weight:800;color:#4A4766}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.day{background:#fff;border:3px solid var(--ink);box-shadow:8px 8px 0 var(--teal);padding:22px 24px}
+.day-tag{margin:0;font-weight:900;font-style:italic;letter-spacing:.15em;color:#0A7F69;font-size:14px}
+.day h3{margin:6px 0 8px;font-family:'Dela Gothic One',sans-serif;font-weight:400;font-size:36px}
+.day p:last-child{margin:0;line-height:1.8;font-weight:500}
+.bracket{display:flex;flex-wrap:wrap;align-items:center;gap:20px;margin-top:44px}
+.round{display:flex;flex-direction:column;gap:12px;flex:1 1 300px;min-width:0}
+.round-name{margin:6px 0 0;font-weight:900;letter-spacing:.3em;font-size:14px}
+.match{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:2px solid var(--ink);padding:14px 18px;font-weight:900;font-size:17px}
+.match em{font-family:'Anton',sans-serif;font-style:normal;color:#0A7F69;font-size:20px}
+.match.final{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:6px 6px 0 var(--teal)}
+.match.final em{color:var(--mint)}
+@media (max-width:600px){.bracket .arrow{transform:rotate(90deg);margin:0 auto}}
 /* reveal */
 .reveal{animation:up .8s cubic-bezier(.2,.8,.2,1) both}
 @keyframes up{from{opacity:0;transform:translateY(30px)}}
@@ -143,8 +156,8 @@ footer small{display:block;margin-top:10px;font-size:12px;color:#4A4766}
     <div class="hero-text">
       <p class="kicker reveal">第1回</p>
       <h1 class="reveal d1">身内<br>フォトナ大会</h1>
-      <div class="mode reveal d2"><b>マジのリロード<small>※ドゥームなし</small></b><i></i></div>
-      <div class="reveal d3"><div class="date"><span>12/19<small>(土)</small>・20<small>(日)</small></span><span class="t">20:00〜</span></div></div>
+      <div class="mode reveal d2"><b>予選はマジのリロード<small>※ドゥームなし</small></b><i></i></div>
+      <div class="reveal d3"><div class="date"><span>12/19<small>(土)</small> 予選</span><span>12/20<small>(日)</small> 決勝T</span><span class="t">20:00〜</span></div></div>
       <div id="count" class="count reveal d4" aria-live="polite"></div>
     </div>
     <div class="hero-prize reveal d2">
@@ -205,7 +218,7 @@ footer small{display:block;margin-top:10px;font-size:12px;color:#4A4766}
       <h2>ルール</h2>
       <p class="sub">RULES</p>
       <ol class="rules">
-        <li><h3>モードはリロード</h3><p>20:00ちょうどに、全員「せーの」で同時にマッチング。</p></li>
+        <li><h3>予選はリロード</h3><p>20:00ちょうどに、全員「せーの」で同時にマッチング。3試合のポイント合計で順位を決める。</p></li>
         <li><h3>ドゥームはノーカン</h3><p>ドゥームのマップ（Doomsday Island）に当たったら、その試合はノーカウントで潜り直し。</p></li>
         <li><h3>身内は別チーム</h3><p>身内どうしで同じチームには入らない。全員別々に潜って、点数で勝負する。</p></li>
         <li><h3>スクショで提出</h3><p>試合が終わったら、順位とキル数がわかるスクショを主催（Ponkan）に送る。</p></li>
@@ -213,7 +226,7 @@ footer small{display:block;margin-top:10px;font-size:12px;color:#4A4766}
 
       <div class="points-wrap">
         <table>
-          <caption style="text-align:left;font-weight:900;font-size:20px;padding:0 0 12px">ポイント（1試合ごと）</caption>
+          <caption style="text-align:left;font-weight:900;font-size:20px;padding:0 0 12px">予選のポイント（1試合ごと）</caption>
           <thead><tr><th scope="col">結果</th><th scope="col" style="text-align:right">PT</th></tr></thead>
           <tbody>
             <tr><td>ビクロイ（1位）</td><td>10</td></tr>
@@ -229,17 +242,36 @@ footer small{display:block;margin-top:10px;font-size:12px;color:#4A4766}
 
   <section id="flow">
     <div class="wrap">
-      <h2>当日の流れ</h2>
+      <h2>大会の流れ</h2>
       <p class="sub">SCHEDULE</p>
-      <div class="flow">
-        <span>19:50 フォトナにログイン</span>
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#14BF9E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        <span>20:00 1試合目スタート</span>
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#14BF9E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        <span>土日の合計ポイントで順位決定</span>
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#14BF9E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        <span>景品わたし</span>
+      <div class="days">
+        <article class="day">
+          <p class="day-tag">DAY 1 · 12/19(土) 20:00〜</p>
+          <h3>予選</h3>
+          <p>リロードを3試合。順位とキルのポイントを合計して、予選の順位を決める。この順位でトーナメントの組み合わせが決まる。</p>
+        </article>
+        <article class="day">
+          <p class="day-tag">DAY 2 · 12/20(日) 20:00〜</p>
+          <h3>トーナメント</h3>
+          <p>クリエイティブの1v1マップでタイマン。先に3キル取ったほうが勝ち。決勝の勝者がカービィ、負けたほうがももこ、3位決定戦の勝者がハムスケ。</p>
+        </article>
       </div>
+
+      <div class="bracket" aria-label="トーナメント表">
+        <div class="round">
+          <p class="round-name">準決勝</p>
+          <div class="match"><span>予選1位</span><em>VS</em><span>予選4位</span></div>
+          <div class="match"><span>予選2位</span><em>VS</em><span>予選3位</span></div>
+        </div>
+        <svg class="arrow" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#14BF9E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <div class="round">
+          <p class="round-name">決勝</p>
+          <div class="match final"><span>準決勝の勝者</span><em>VS</em><span>準決勝の勝者</span></div>
+          <p class="round-name">3位決定戦</p>
+          <div class="match"><span>準決勝の敗者</span><em>VS</em><span>準決勝の敗者</span></div>
+        </div>
+      </div>
+      <p class="players-note">参加者が増えたら、組み合わせは変わるかも。</p>
     </div>
   </section>
 </main>
