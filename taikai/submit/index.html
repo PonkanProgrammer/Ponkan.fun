@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>結果の提出 | 身内フォトナ大会</title>
+<meta name="description" content="12/19(土)予選・20(日)トーナメント 20:00〜 身内だけのフォトナ大会。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@500;800;900&family=Anton&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head><body><main class="portal">
+<div class="band b1" aria-hidden="true"><span>MIUCHI CUP MIUCHI CUP</span></div>
+<div class="wrap"><a href="../">← 大会トップ</a>
+<h2>結果の提出</h2><p class="sub">SUBMIT RESULT</p><p role="status" id="msg">準備中</p>
+<form id="entry" class="panel" hidden>
+<label>プレイヤー<select id="player" required></select></label>
+<label>試合<select id="game" required></select></label>
+<div class="cols"><label>順位<input name="place" type="number" inputmode="numeric" min="1" max="100" required></label><label>キル数<input name="kills" type="number" inputmode="numeric" min="0" max="999" required></label></div>
+<label>リザルト画面（5MBまで）<input id="shot" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+<p>JPEG・PNG・WebP に対応。順位とキル数が見える画像を選んでください。</p>
+<p>ドゥームは潜り直し。同じ試合を再提出すると、前の結果は承認待ちに戻ります。</p>
+<button>結果を送信 →</button></form></div></main><footer>
+  <div class="band b2" aria-hidden="true" style="bottom:-70px"><span>GG MIUCHI GG MIUCHI GG MIUCHI GG MIUCHI</span></div>
+  <p style="position:relative;z-index:2"><a href="../admin/">主催 Ponkan</a> ・ <a href="https://ponkan.fun/">ponkan.fun</a></p>
+  <small style="position:relative;z-index:2">身内のファン大会です。Epic Gamesとは関係ありません。</small>
+</footer>
+<script src="../config.js"></script><script src="../js/logic.js"></script>
+<script src="../js/supabase.js"></script>
+<script src="../js/submit.js"></script>
+</body></html>
