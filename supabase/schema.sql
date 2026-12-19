@@ -59,7 +59,10 @@ create policy cup_read on storage.objects for select to authenticated using(
  bucket_id='screenshots' and public.cup_admin());
 
 -- 直接の upsert 権限を渡さず、再提出時は必ず新しい審査IDに変更する。
-create function public.submit_result(p_player integer,p_match text,p_place integer,p_kills integer,p_path text)
+create schema cup_private;
+revoke all on schema cup_private from public;
+grant usage on schema cup_private to anon,authenticated;
+create function cup_private.submit_result(p_player integer,p_match text,p_place integer,p_kills integer,p_path text)
 returns void language plpgsql security definer set search_path='' as $$
 declare sid uuid;
 begin
@@ -84,6 +87,12 @@ begin
  values(p_player,p_match,p_place,p_kills) returning id into sid;
  insert into public.proofs values(sid,p_path);
 end $$;
+revoke all on function cup_private.submit_result(integer,text,integer,integer,text) from public;
+grant execute on function cup_private.submit_result(integer,text,integer,integer,text) to anon,authenticated;
+create function public.submit_result(p_player integer,p_match text,p_place integer,p_kills integer,p_path text)
+returns void language sql security invoker set search_path='' as $$
+ select cup_private.submit_result(p_player,p_match,p_place,p_kills,p_path)
+$$;
 revoke all on function public.submit_result(integer,text,integer,integer,text) from public;
 grant execute on function public.submit_result(integer,text,integer,integer,text) to anon,authenticated;
 commit;

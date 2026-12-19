@@ -17,7 +17,7 @@
 <label>メールアドレス<input type="email" name="email" autocomplete="username" required></label>
 <label>パスワード<input name="password" type="password" autocomplete="current-password" required></label><button>ログイン</button></form>
 <div id="desk" hidden><button id="refresh">更新</button><button id="logout" class="alt">ログアウト</button>
-<h3>結果の確認</h3><div id="reviews"></div>
+<details><summary>パスワード変更</summary><form id="change" class="panel"><label>新しいパスワード（12文字以上）<input name="newpass" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label><label>もう一度入力<input type="password" name="again" autocomplete="new-password" required></label><button>変更する</button></form></details><h3>結果の確認</h3><div id="reviews"></div>
 <h3>参加者</h3><div class="panel"><div id="roster"></div><form id="add"><label>名前<input name="nickname" maxlength="40" required></label><button>追加</button></form></div>
 <h3>勝者の手動指定</h3><div id="decisions"></div></div>
 <template id="item"><form class="panel review"><a target="_blank" rel="noopener"><img alt="リザルトを拡大"></a><div><h3></h3><div class="cols"><label>順位<input name="place" type="number" inputmode="numeric" min="1" max="100" required></label><label>キル数<input name="kills" type="number" inputmode="numeric" min="0" max="999" required></label></div>

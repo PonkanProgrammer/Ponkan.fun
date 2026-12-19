@@ -7,6 +7,7 @@ function button(title,fn,secondary=false){
   return b;
 }
 function clearDesk(){
+  $('#change').reset();
   desk.hidden=true;
   for(const id of ['reviews','roster','decisions']) $('#'+id).replaceChildren();
   login.hidden=false;
@@ -83,6 +84,17 @@ async function openDesk(){
   message('承認待ちを先頭に表示しています。画像を押すと拡大できます。');
 }
 start(async()=>{
+  $('#change').onsubmit=async e=>{
+    e.preventDefault();
+    const form=e.target,password=form.newpass.value;
+    if(password!==form.again.value) return message('パスワードが一致しません。');
+    if(new TextEncoder().encode(password).length>72) return message('72バイト以内で入力してください。');
+    try{
+      await data(db.auth.updateUser({password}));
+      form.reset();
+      message('パスワードを変更しました。');
+    }catch{message('変更できませんでした。再ログインしてお試しください。')}
+  };
   login.onsubmit=async e=>{
     e.preventDefault();
     try{

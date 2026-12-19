@@ -1,1 +1,1 @@
-window.CUP_ENV = {url:'', anonKey:''};
+window.CUP_ENV = {"url":"https://lqrchhhkhneafbbmdyfl.supabase.co","anonKey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxxcmNoaGhraG5lYWZiYm1keWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2NzEwNDIsImV4cCI6MjExMzI0NzA0Mn0._mndzAhL89XTvUmC_UoIUSS0YLOpFW9tWUeoCR2Y3cQ"};
