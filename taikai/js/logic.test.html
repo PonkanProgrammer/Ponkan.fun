@@ -1,6 +1,6 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><title>大会ロジック検証</title>
 <h1>大会ロジック検証</h1><pre></pre>
-<script src="logic.js"></script><script>
+<script src="logic.js?v=day2"></script><script>
 const c={rounds:3,points:[10,6,4,2,2],kill:1};
 const {points,compare,duel,calculate}=Tournament;
 let pass=0,fail=0;
@@ -31,5 +31,12 @@ for(const i of [0,1,2,3]){
 }
 check('最終順位',calc().podium.map(p=>p.id),[1,2,4,3]);
 check('手動変更で旧決勝を除外',calc([{match_id:'semi1_1_4',winner_player_id:4}]).podium,[]);
+const direct={...c,rounds:1,directFinals:true};
+const day=[row(2,1,3),row(3,2,2),row(4,3,1),row(1,4,0)];
+const dayCalc=()=>calculate(ps,day,[],direct);
+check('観戦者を除外した予選',dayCalc().ranks.map(p=>p.total),[13,8,5,2]);
+check('決勝・3位決定戦へ直行',dayCalc().matches.map(m=>m.id),['final_2_3','third_4_1']);
+day.push(row(2,3,0,'final_2_3'),row(3,1,0,'final_2_3'),row(4,2,1,'third_4_1'),row(1,3,1,'third_4_1'));
+check('直接決勝方式の最終順位',dayCalc().podium.map(p=>p.id),[3,2,4,1]);
 document.querySelector('h1').textContent=pass+'件成功 / '+fail+'件失敗';
 </script></html>

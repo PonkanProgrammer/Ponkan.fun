@@ -22,8 +22,19 @@ if(CUP.points[3]!==CUP.points[4] || CUP.points.length!==5){
     const tr=el('tr');tr.append(el('td',(i+1)+'位'),el('td',pt));return tr;
   }),kill);
 }
+if(CUP.directFinals){
+  const bracket=$('.bracket');
+  const rounds=['決勝','3位決定戦'].map((title,i)=>{
+    const col=el('div','','round'),box=el('div','',i?'match':'match final');
+    box.append(el('span','予選'+(2*i+1)+'位'),el('em','VS'),el('span','予選'+(2*i+2)+'位'));
+    col.append(el('p',title,'round-name'),box);
+    return col;
+  });
+  bracket.replaceChildren(...rounds);
+}
 const placeholders=all('.match span').map(n=>n.textContent);
 function render({players,ranks,quals,matches,podium}){
+  $('#players .sub').textContent='ENTRY · '+players.length+'人';
   $('.players').replaceChildren(...players.map(p=>{
     const li=el('li'),av=el('div','','av');
     av.setAttribute('aria-hidden','true');
@@ -54,7 +65,7 @@ function render({players,ranks,quals,matches,podium}){
   const panel=el('section');
   panel.append(el('h2','最終順位'),...podium.map((p,i)=>el('p',(i+1)+'位　'+p.name+'　'+(CUP.prizes[i]??''),'panel')));
   $('#podium').replaceChildren(...(podium.length?[panel]:[]));
-  message('承認済みのみ集計 ・ 15秒ごとに更新');
+  message((CUP.directFinals && matches[0].id?'予選確定 ・ 観戦者へのキルは対象外':'承認済みのみ集計')+' ・ 15秒ごとに更新');
 }
 start(async function poll(){
   try{render(await snapshot())}catch(e){console.error(e);message('更新できませんでした。15秒後に再接続します。')}

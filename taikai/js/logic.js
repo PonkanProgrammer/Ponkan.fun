@@ -39,10 +39,10 @@ const Tournament = (() => {
     }
     const s1=match('semi1','準決勝 A',seeds[0],seeds[3]);
     const s2=match('semi2','準決勝 B',seeds[1],seeds[2]);
-    const f=match('final','決勝',s1.winner,s2.winner);
-    const t=match('third','3位決定戦',s1.loser,s2.loser);
+    const f=match('final','決勝',...(c.directFinals?[seeds[0],seeds[1]]:[s1.winner,s2.winner]));
+    const t=match('third','3位決定戦',...(c.directFinals?[seeds[2],seeds[3]]:[s1.loser,s2.loser]));
     const podium=f.winner && t.winner?[f.winner,f.loser,t.winner,t.loser]:[];
-    return {ranks,quals,ready,matches:[s1,s2,f,t],podium};
+    return {ranks,quals,ready,matches:c.directFinals?[f,t]:[s1,s2,f,t],podium};
   }
   return {points,compare,duel,calculate};
 })();

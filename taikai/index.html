@@ -76,7 +76,7 @@
         <li><div class="av" aria-hidden="true"><span>P</span></div><b>PINO GUY</b></li>
         <li><div class="av" aria-hidden="true"><span>エ</span></div><b>エレックス610</b></li>
       </ul>
-      <p class="players-note">参加者はまだ増えるかも。</p>
+      <p class="players-note">観戦者は順位・キルの集計対象外です。</p>
     </div>
   </section>
 
@@ -85,7 +85,7 @@
       <h2>ルール</h2>
       <p class="sub">RULES</p>
       <ol class="rules">
-        <li><h3>予選はリロード</h3><p>20:00ちょうどに、全員「せーの」で同時にマッチング。3試合のポイント合計で順位を決める。</p></li>
+        <li><h3>予選はリロード</h3><p>20:00ちょうどに、全員「せーの」で同時にマッチング。1試合のポイントで順位を決める。観戦者への撃破は加点しない。</p></li>
         <li><h3>ドゥームはノーカン</h3><p>ドゥームのマップ（Doomsday Island）に当たったら、その試合はノーカウントで潜り直し。</p></li>
         <li><h3>身内は別チーム</h3><p>身内どうしで同じチームには入らない。全員別々に潜って、点数で勝負する。</p></li>
         <li><h3>スクショで提出</h3><p>試合が終わったら、順位とキル数がわかるスクショを主催（Ponkan）に送る。</p></li>
@@ -124,7 +124,7 @@
         <article class="day">
           <p class="day-tag">DAY 1 · 12/19(土) 20:00〜</p>
           <h3>予選</h3>
-          <p>リロードを3試合。順位とキルのポイントを合計して、予選の順位を決める。この順位でトーナメントの組み合わせが決まる。</p>
+          <p>リロードを1試合。順位点と有効キル数の合計で、上位2人は決勝、下位2人は3位決定戦へ。</p>
         </article>
         <article class="day">
           <p class="day-tag">DAY 2 · 12/20(日) 20:00〜</p>
@@ -135,19 +135,13 @@
 
       <div class="bracket" aria-label="トーナメント表">
         <div class="round">
-          <p class="round-name">準決勝</p>
-          <div class="match"><span>予選1位</span><em>VS</em><span>予選4位</span></div>
-          <div class="match"><span>予選2位</span><em>VS</em><span>予選3位</span></div>
-        </div>
-        <svg class="arrow" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#14BF9E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        <div class="round">
           <p class="round-name">決勝</p>
-          <div class="match final"><span>準決勝の勝者</span><em>VS</em><span>準決勝の勝者</span></div>
+          <div class="match final"><span>予選1位</span><em>VS</em><span>予選2位</span></div>
           <p class="round-name">3位決定戦</p>
-          <div class="match"><span>準決勝の敗者</span><em>VS</em><span>準決勝の敗者</span></div>
+          <div class="match"><span>予選3位</span><em>VS</em><span>予選4位</span></div>
         </div>
       </div>
-      <p class="players-note">全員の予選承認後、上位4人が進出。同点で順位も同じなら再戦。</p>
+      <p class="players-note">予選1位と2位が決勝、3位と4位が3位決定戦へ。同点で順位も同じなら再戦。</p>
     </div>
   </section>
 <div id="podium" class="wrap"></div></main>
@@ -158,7 +152,7 @@
   <small style="position:relative;z-index:2">身内のファン大会です。Epic Gamesとは関係ありません。</small>
 </footer>
 
-<script src="config.js"></script>
+<script src="config.js?v=day2"></script>
 <script>
 (function(){
   var el=document.getElementById('count');
@@ -175,8 +169,8 @@
   tick(); setInterval(tick,1000);
 })();
 </script>
-<script src="js/logic.js"></script>
+<script src="js/logic.js?v=day2"></script>
 <script src="js/supabase.js"></script>
-<script src="js/live.js"></script>
+<script src="js/live.js?v=day2"></script>
 </body>
 </html>

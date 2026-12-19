@@ -4,7 +4,7 @@ start(async()=>{
   function choices(){
     const id=Number(player.value);
     const available=state.matches.filter(m=>m.id && m.pair.some(p=>p.id===id));
-    game.replaceChildren(new Option('試合を選択',''),...[...state.quals,...available].map(m=>new Option(m.label,m.id)));
+    game.replaceChildren(new Option('試合を選択',''),...[...(CUP.directFinals && state.ready?[]:state.quals),...available].map(m=>new Option(m.label,m.id)));
     game.disabled=!id;
   }
   async function load(){
@@ -15,7 +15,7 @@ start(async()=>{
   await load();
   form.hidden=false;
   player.onchange=choices;
-  message('トーナメントは対戦相手が決まると選べます。');
+  message(CUP.directFinals && state.ready?'予選は終了しました。名前を選ぶと決勝または3位決定戦が選べます。':'トーナメントは対戦相手が決まると選べます。');
   form.onsubmit=async e=>{
     e.preventDefault();
     const file=$('#shot').files[0],id=Number(player.value),mid=game.value;
