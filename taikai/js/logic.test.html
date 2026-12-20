@@ -61,5 +61,8 @@ day.push(row(6,1,9,'q1'));
 check('途中参加に予選は加算しない',joined().ranks.at(-1).total,0);
 day.pop();day.at(-1).status='pending';
 check('途中参加も4試合必要',joined().ready,false);
+latePlayers.push({id:7,day2_only:true});day.at(-1).status='approved';
+for(let n=2;n<=5;n++)day.push(row(7,7,1,'q'+n));
+check('7人の最終順位と7位のキル点',[joined().podium.length,joined().ranks.find(p=>p.id===7).total],[7,4]);
 document.querySelector('h1').textContent=pass+'件成功 / '+fail+'件失敗';
 </script></html>
