@@ -8,7 +8,7 @@ create table public.players(
  active boolean not null default true
 );
 insert into public.players(name) values ('トイレ993'),('PrintedMoth4531'),('PINO GUY'),('エレックス610');
-insert into public.players(name,day2_only) values ('RYO261124',true),('koukiman777',true),('koenlorian',true);
+insert into public.players(name,day2_only) values ('RYO261124',true),('koukiman777',true),('koenlorian',true),('ぽんかん620',true);
 create table public.submissions(
  id uuid primary key default gen_random_uuid(),
  player_id integer not null references public.players,
