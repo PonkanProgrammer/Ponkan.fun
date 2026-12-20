@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第1回 身内フォトナ大会 | ponkan.fun</title>
-<meta name="description" content="12/19(土)予選・20(日)トーナメント 20:00〜 身内だけのフォトナ大会。">
+<meta name="description" content="12/19(土)予選・20(日)総合ポイント戦 20:00〜 身内だけのフォトナ大会。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@500;800;900&family=Anton&display=swap" rel="stylesheet">
@@ -23,8 +23,8 @@
     <div class="hero-text">
       <p class="kicker reveal">第1回</p>
       <h1 class="reveal d1">身内<br>フォトナ大会</h1>
-      <div class="mode reveal d2"><b>予選はマジのリロード<small>※ドゥームなし</small></b><i></i></div>
-      <div class="reveal d3"><div class="date"><span>12/19<small>(土)</small> 予選</span><span>12/20<small>(日)</small> 決勝T</span><span class="t">20:00〜</span></div></div>
+      <div class="mode reveal d2"><b>マジのリロード<small>※ドゥームなし</small></b><i></i></div>
+      <div class="reveal d3"><div class="date"><span>12/19<small>(土)</small> 予選</span><span>12/20<small>(日)</small> 総合戦</span><span class="t">20:00〜</span></div></div>
       <div id="count" class="count reveal d4" aria-live="polite"></div>
     </div>
     <div class="hero-prize reveal d2">
@@ -85,7 +85,7 @@
       <h2>ルール</h2>
       <p class="sub">RULES</p>
       <ol class="rules">
-        <li><h3>予選はリロード</h3><p>20:00ちょうどに、全員「せーの」で同時にマッチング。1試合のポイントで順位を決める。観戦者への撃破は加点しない。</p></li>
+        <li><h3>ポイント勝負</h3><p>20:00ちょうどに、全員「せーの」で同時にマッチング。予選の得点を持ち越し、DAY 2 の4試合を加えた合計点で順位を決める。</p></li>
         <li><h3>ドゥームはノーカン</h3><p>ドゥームのマップ（Doomsday Island）に当たったら、その試合はノーカウントで潜り直し。</p></li>
         <li><h3>身内は別チーム</h3><p>身内どうしで同じチームには入らない。全員別々に潜って、点数で勝負する。</p></li>
         <li><h3>スクショで提出</h3><p>試合が終わったら、順位とキル数がわかるスクショを主催（Ponkan）に送る。</p></li>
@@ -93,14 +93,14 @@
 
       <div class="points-wrap">
         <table>
-          <caption style="text-align:left;font-weight:900;font-size:20px;padding:0 0 12px">予選のポイント（1試合ごと）</caption>
+          <caption style="text-align:left;font-weight:900;font-size:20px;padding:0 0 12px">ポイント（1試合ごと）</caption>
           <thead><tr><th scope="col">結果</th><th scope="col" style="text-align:right">PT</th></tr></thead>
           <tbody>
             <tr><td>ビクロイ（1位）</td><td>10</td></tr>
             <tr><td>2位</td><td>6</td></tr>
             <tr><td>3位</td><td>4</td></tr>
             <tr><td>5位以内</td><td>2</td></tr>
-            <tr><td>1キルごと</td><td>+1</td></tr>
+            <tr><td>有効キルごと</td><td>+1</td></tr>
           </tbody>
         </table>
       </div>
@@ -109,9 +109,9 @@
 
   <section id="live">
     <div class="wrap">
-      <h2>ライブ順位表</h2><p class="sub">LIVE STANDINGS</p>
+      <h2>総合順位表</h2><p class="sub">LIVE STANDINGS</p>
       <a class="action" href="submit/">結果を提出する →</a>
-      <a class="action" href="#flow">トーナメント表 ↓</a>
+      <a class="action" href="#flow">大会の流れ ↓</a>
       <p id="msg" role="status">準備中</p>
       <div id="scores"></div>
     </div>
@@ -124,24 +124,15 @@
         <article class="day">
           <p class="day-tag">DAY 1 · 12/19(土) 20:00〜</p>
           <h3>予選</h3>
-          <p>リロードを1試合。順位点と有効キル数の合計で、上位2人は決勝、下位2人は3位決定戦へ。</p>
+          <p>リロードを1試合。順位点と有効キルの合計が、DAY 2 のスタート時点の得点になります。</p>
         </article>
         <article class="day">
           <p class="day-tag">DAY 2 · 12/20(日) 20:00〜</p>
-          <h3>トーナメント</h3>
-          <p>トーナメントもリロード。対戦する2人が同時に（別々の試合に）潜って、その1試合のポイントが高いほうが勝ち。同点なら順位が上のほうが勝ち。決勝の勝者がカービィ、負けたほうがももこ、3位決定戦の勝者がハムスケ。</p>
+          <h3>総合ポイント戦</h3>
+          <p>4人全員でリロードを4試合。予選を含む全5試合の合計で1〜4位を決定。1位はカービィ、2位はももこ、3位はハムスケ！</p>
         </article>
       </div>
-
-      <div class="bracket" aria-label="トーナメント表">
-        <div class="round">
-          <p class="round-name">決勝</p>
-          <div class="match final"><span>予選1位</span><em>VS</em><span>予選2位</span></div>
-          <p class="round-name">3位決定戦</p>
-          <div class="match"><span>予選3位</span><em>VS</em><span>予選4位</span></div>
-        </div>
-      </div>
-      <p class="players-note">予選1位と2位が決勝、3位と4位が3位決定戦へ。同点で順位も同じなら再戦。</p>
+      <p class="players-note">同点の場合はビクロイ数 → 合計有効キル数 → 最高順位 → 登録順で決定します。</p>
     </div>
   </section>
 <div id="podium" class="wrap"></div></main>
@@ -152,7 +143,7 @@
   <small style="position:relative;z-index:2">身内のファン大会です。Epic Gamesとは関係ありません。</small>
 </footer>
 
-<script src="config.js?v=day2"></script>
+<script src="config.js?v=points5"></script>
 <script>
 (function(){
   var el=document.getElementById('count');
@@ -169,8 +160,8 @@
   tick(); setInterval(tick,1000);
 })();
 </script>
-<script src="js/logic.js?v=day2"></script>
-<script src="js/supabase.js"></script>
-<script src="js/live.js?v=day2"></script>
+<script src="js/logic.js?v=points5"></script>
+<script src="js/supabase.js?v=points5"></script>
+<script src="js/live.js?v=points5"></script>
 </body>
 </html>

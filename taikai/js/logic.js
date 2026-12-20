@@ -14,7 +14,11 @@ const Tournament = (() => {
   function calculate(players,results,overrides,c) {
     const rows=new Map(results.filter(r=>r.status==='approved')
       .map(r=>[r.match_id+'/'+r.player_id,r]));
-    const quals=Array.from({length:c.rounds},(_,i)=>({id:'q'+(i+1),label:'予選 '+(i+1)+'試合目'}));
+    const pointsMode=Number.isInteger(c.day2Rounds);
+    const quals=Array.from({length:pointsMode?1+c.day2Rounds:c.rounds},(_,i)=>({
+      id:'q'+(i+1),
+      label:pointsMode?(i?'DAY 2 第'+i+'戦':'DAY 1 予選'):'予選 '+(i+1)+'試合目'
+    }));
     const ranks=players.filter(p=>p.active!==false).map(p=>{
       const games=quals.map(m=>rows.get(m.id+'/'+p.id));
       const done=games.filter(Boolean);
@@ -24,6 +28,10 @@ const Tournament = (() => {
         kills:done.reduce((n,r)=>n+r.kills,0),
         best:Math.min(...done.map(r=>r.placement))};
     }).sort(compare);
+    if(pointsMode){
+      const ready=ranks.length>0 && ranks.every(p=>!p.scores.includes(null));
+      return {ranks,quals,ready,matches:[],podium:ready?ranks:[]};
+    }
     const ready=ranks.length>=4 && ranks.every(p=>!p.scores.includes(null));
     const seeds=ready?ranks:[];
     function match(stage,label,a,b) {

@@ -1,6 +1,6 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><title>大会ロジック検証</title>
 <h1>大会ロジック検証</h1><pre></pre>
-<script src="logic.js?v=day2"></script><script>
+<script src="logic.js?v=points5"></script><script>
 const c={rounds:3,points:[10,6,4,2,2],kill:1};
 const {points,compare,duel,calculate}=Tournament;
 let pass=0,fail=0;
@@ -38,5 +38,17 @@ check('観戦者を除外した予選',dayCalc().ranks.map(p=>p.total),[13,8,5,2
 check('決勝・3位決定戦へ直行',dayCalc().matches.map(m=>m.id),['final_2_3','third_4_1']);
 day.push(row(2,3,0,'final_2_3'),row(3,1,0,'final_2_3'),row(4,2,1,'third_4_1'),row(1,3,1,'third_4_1'));
 check('直接決勝方式の最終順位',dayCalc().podium.map(p=>p.id),[3,2,4,1]);
+const series={...c,day2Rounds:4};
+const sum=()=>calculate(ps,day,[],series);
+check('持ち越し点',sum().ranks.map(p=>p.total),[13,8,5,2]);
+check('DAY2は4戦',sum().quals.slice(1).map(m=>m.id),['q2','q3','q4','q5']);
+check('対戦カードなし',sum().matches,[]);
+for(let n=2;n<=5;n++)for(const p of ps)day.push(row(p.id,p.id,0,'q'+n));
+day.at(-1).status='pending';
+check('承認待ちがあれば未確定',sum().podium,[]);
+day.at(-1).status='approved';
+check('5試合合計で逆転',sum().podium.map(p=>[p.id,p.total]),[[1,42],[2,37],[3,24],[4,13]]);
+day.at(-1).status='void_doom';
+check('無効試合を除外',sum().ranks.find(p=>p.id===1).total,32);
 document.querySelector('h1').textContent=pass+'件成功 / '+fail+'件失敗';
 </script></html>

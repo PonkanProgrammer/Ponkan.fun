@@ -36,11 +36,10 @@ async function data(request){
   return data;
 }
 async function snapshot(admin=false){
-  const [players,results,overrides]=await Promise.all([
+  const [players,results]=await Promise.all([
     data(db.from('players').select('*').order('id')),
     data(admin?db.from('submissions').select('*,proofs(path)').order('created_at',{ascending:false})
-      :db.from('submissions').select('*').eq('status','approved')),
-    data(db.from('bracket_overrides').select('*'))
+      :db.from('submissions').select('*').eq('status','approved'))
   ]);
-  return {players,results,...Tournament.calculate(players,results,overrides,CUP)};
+  return {players,results,...Tournament.calculate(players,results,[],CUP)};
 }
