@@ -20,7 +20,7 @@ const Tournament = (() => {
       label:pointsMode?(i?'DAY 2 第'+i+'戦':'DAY 1 予選'):'予選 '+(i+1)+'試合目'
     }));
     const ranks=players.filter(p=>p.active!==false).map(p=>{
-      const games=quals.map(m=>rows.get(m.id+'/'+p.id));
+      const games=quals.map(m=>p.day2_only && m.id==='q1'?null:rows.get(m.id+'/'+p.id));
       const done=games.filter(Boolean);
       return {...p, scores:games.map(r=>r?points(r,c):null),
         total:done.reduce((n,r)=>n+points(r,c),0),
@@ -29,7 +29,7 @@ const Tournament = (() => {
         best:Math.min(...done.map(r=>r.placement))};
     }).sort(compare);
     if(pointsMode){
-      const ready=ranks.length>0 && ranks.every(p=>!p.scores.includes(null));
+      const ready=ranks.length>0 && ranks.every(p=>!p.scores.slice(p.day2_only?1:0).includes(null));
       return {ranks,quals,ready,matches:[],podium:ready?ranks:[]};
     }
     const ready=ranks.length>=4 && ranks.every(p=>!p.scores.includes(null));

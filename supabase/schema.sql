@@ -4,9 +4,11 @@ create table public.admins(user_id uuid primary key references auth.users on del
 create table public.players(
  id integer generated always as identity primary key,
  name text unique not null check(length(btrim(name)) between 1 and 40),
+ day2_only boolean not null default false,
  active boolean not null default true
 );
 insert into public.players(name) values ('トイレ993'),('PrintedMoth4531'),('PINO GUY'),('エレックス610');
+insert into public.players(name,day2_only) values ('RYO261124',true),('koukiman777',true);
 create table public.submissions(
  id uuid primary key default gen_random_uuid(),
  player_id integer not null references public.players,
@@ -96,4 +98,3 @@ $$;
 revoke all on function public.submit_result(integer,text,integer,integer,text) from public;
 grant execute on function public.submit_result(integer,text,integer,integer,text) to anon,authenticated;
 commit;
-

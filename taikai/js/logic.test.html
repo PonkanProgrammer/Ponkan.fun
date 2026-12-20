@@ -1,6 +1,6 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><title>大会ロジック検証</title>
 <h1>大会ロジック検証</h1><pre></pre>
-<script src="logic.js?v=points5"></script><script>
+<script src="logic.js?v=players6"></script><script>
 const c={rounds:3,points:[10,6,4,2,2],kill:1};
 const {points,compare,duel,calculate}=Tournament;
 let pass=0,fail=0;
@@ -50,5 +50,16 @@ day.at(-1).status='approved';
 check('5試合合計で逆転',sum().podium.map(p=>[p.id,p.total]),[[1,42],[2,37],[3,24],[4,13]]);
 day.at(-1).status='void_doom';
 check('無効試合を除外',sum().ranks.find(p=>p.id===1).total,32);
+const latePlayers=[...ps,{id:5,day2_only:true},{id:6,day2_only:true}];
+const joined=()=>calculate(latePlayers,day,[],series);
+day.at(-1).status='approved';
+check('途中参加の持ち点',joined().ranks.slice(-2).map(p=>p.total),[0,0]);
+for(const id of [5,6])for(let n=2;n<=5;n++)day.push(row(id,id,0,'q'+n));
+check('途中参加を含む6人の確定',joined().podium.length,6);
+check('5位と6位の得点',joined().ranks.slice(-2).map(p=>p.total),[8,0]);
+day.push(row(6,1,9,'q1'));
+check('途中参加に予選は加算しない',joined().ranks.at(-1).total,0);
+day.pop();day.at(-1).status='pending';
+check('途中参加も4試合必要',joined().ready,false);
 document.querySelector('h1').textContent=pass+'件成功 / '+fail+'件失敗';
 </script></html>

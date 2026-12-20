@@ -39,7 +39,7 @@ async function refresh(){
   if(!sorted.length) reviews.append(el('p','まだ提出はありません。'));
   for(const r of sorted){
     const p=players.find(p=>p.id===r.player_id);
-    const m=quals.find(m=>m.id===r.match_id);
+    const m=quals.find(m=>m.id===r.match_id && !(p.day2_only && m.id==='q1'));
     const form=$('#item').content.firstElementChild.cloneNode(true);
     form.querySelector('h3').textContent=labels[r.status]+' ｜ '+p.name+' ／ '+(m?.label??r.match_id)+
       (!p.active||!m?'（対象外）':'');
@@ -64,7 +64,7 @@ async function refresh(){
   }
   for(const p of ranks){
     const count=p.scores.filter(v=>v!==null).length;
-    decisions.append(el('p',p.name+'　'+p.total+' pt ／ '+count+' / '+quals.length+' 試合承認済み'));
+    decisions.append(el('p',p.name+'　'+p.total+' pt ／ '+count+' / '+(quals.length-Number(!!p.day2_only))+' 試合承認済み'));
   }
 
 }

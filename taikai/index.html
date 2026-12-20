@@ -69,14 +69,16 @@
   <section id="players">
     <div class="wrap">
       <h2>参加者</h2>
-      <p class="sub">ENTRY · 4人</p>
+      <p class="sub">ENTRY · 6人</p>
       <ul class="players">
         <li><div class="av" aria-hidden="true"><span>ト</span></div><b>トイレ993</b></li>
         <li><div class="av" aria-hidden="true"><span>P</span></div><b>PrintedMoth4531</b></li>
         <li><div class="av" aria-hidden="true"><span>P</span></div><b>PINO GUY</b></li>
         <li><div class="av" aria-hidden="true"><span>エ</span></div><b>エレックス610</b></li>
+        <li><div class="av" aria-hidden="true"><span>R</span></div><b>RYO261124</b></li>
+        <li><div class="av" aria-hidden="true"><span>k</span></div><b>koukiman777</b></li>
       </ul>
-      <p class="players-note">観戦者は順位・キルの集計対象外です。</p>
+      <p class="players-note">6位以下の順位点は0点。観戦者は順位・キルの集計対象外です。</p>
     </div>
   </section>
 
@@ -100,7 +102,7 @@
             <tr><td>2位</td><td>6</td></tr>
             <tr><td>3位</td><td>4</td></tr>
             <tr><td>5位以内</td><td>2</td></tr>
-            <tr><td>有効キルごと</td><td>+1</td></tr>
+            <tr><td>有効キル1回ごと</td><td>+1</td></tr>
           </tbody>
         </table>
       </div>
@@ -129,7 +131,7 @@
         <article class="day">
           <p class="day-tag">DAY 2 · 12/20(日) 20:00〜</p>
           <h3>総合ポイント戦</h3>
-          <p>4人全員でリロードを4試合。予選を含む全5試合の合計で1〜4位を決定。1位はカービィ、2位はももこ、3位はハムスケ！</p>
+          <p>全員でリロードを4試合。途中参加の選手は0点からスタート。予選とDAY 2 の合計で順位を決定。1位はカービィ、2位はももこ、3位はハムスケ！</p>
         </article>
       </div>
       <p class="players-note">同点の場合はビクロイ数 → 合計有効キル数 → 最高順位 → 登録順で決定します。</p>
@@ -143,7 +145,7 @@
   <small style="position:relative;z-index:2">身内のファン大会です。Epic Gamesとは関係ありません。</small>
 </footer>
 
-<script src="config.js?v=points5"></script>
+<script src="config.js?v=players6"></script>
 <script>
 (function(){
   var el=document.getElementById('count');
@@ -160,8 +162,9 @@
   tick(); setInterval(tick,1000);
 })();
 </script>
-<script src="js/logic.js?v=points5"></script>
-<script src="js/supabase.js?v=points5"></script>
-<script src="js/live.js?v=points5"></script>
+<script src="js/logic.js?v=players6"></script>
+<script src="js/supabase.js?v=players6"></script>
+<script src="js/live.js?v=players6"></script>
 </body>
 </html>
+

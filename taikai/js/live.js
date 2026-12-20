@@ -40,13 +40,13 @@ function render({players,ranks,quals,podium}){
     table.append(tr);
   }
   line('th',['順位','名前','合計',...quals.map((_,i)=>i?'第'+i+'戦':'予選'),'ビクロイ','有効キル']);
-  ranks.forEach((p,i)=>line('td',[i+1,p.name,p.total,...p.scores,p.wins,p.kills]));
+  ranks.forEach((p,i)=>line('td',[i+1,p.name,p.total,...p.scores.map((v,i)=>p.day2_only && i===0?'不参加':v),p.wins,p.kills]));
   const previous=$('.board');
   const offset=previous?.scrollLeft??0;
-  $('#scores').replaceChildren(board,el('p','予選＋DAY 2 の全'+quals.length+'試合を集計。未承認は「—」で表示します。'));
+  $('#scores').replaceChildren(board,el('p','予選＋DAY 2 の全'+quals.length+'試合を集計。途中参加は0点から。未承認は「—」で表示します。'));
   board.scrollLeft=offset;
   const approved=ranks.reduce((n,p)=>n+p.scores.filter(v=>v!==null).length,0);
-  message((podium.length?'最終順位確定':'暫定順位')+' ・ 承認済み '+approved+' / '+ranks.length*quals.length+' 件 ・ 15秒ごとに更新');
+  message((podium.length?'最終順位確定':'暫定順位')+' ・ 承認済み '+approved+' / '+(ranks.length*quals.length-ranks.filter(p=>p.day2_only).length)+' 件 ・ 15秒ごとに更新');
   const panel=el('section');
   panel.append(el('h2','最終順位'),...podium.map((p,i)=>el('p',(i+1)+'位　'+p.name+'　'+p.total+' pt　'+(CUP.prizes[i]??''),'panel')));
   $('#podium').replaceChildren(...(podium.length?[panel]:[]));
