@@ -157,3 +157,8 @@ button:hover,.action:hover{color:var(--ink);background:var(--mint)}
 #msg:not(:empty){position:sticky;top:6px;z-index:5;background:var(--mint);padding:12px;font-weight:900;overflow-wrap:anywhere}
 @media(max-width:650px){.review{grid-template-columns:1fr}.board td,.board th{font-size:13px;padding:8px}.match{font-size:15px;padding:12px}.players li{max-width:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.card:hover{transform:none}}
+
+.players li{flex:1 1 285px}
+.players b{font-size:clamp(17px,2vw,21px);line-height:1.6}
+.board td:nth-child(2){white-space:pre-line;line-height:1.55}
+@media(max-width:650px){.board td:nth-child(2){min-width:145px}}

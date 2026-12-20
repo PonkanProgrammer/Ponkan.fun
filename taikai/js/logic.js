@@ -14,6 +14,26 @@ const Tournament = (() => {
   function calculate(players,results,overrides,c) {
     const rows=new Map(results.filter(r=>r.status==='approved')
       .map(r=>[r.match_id+'/'+r.player_id,r]));
+    if(c.teams){
+      const active=new Map(players.filter(p=>p.active!==false).map(p=>[p.id,p]));
+      const quals=Array.from({length:c.day2Rounds},(_,i)=>({id:'q'+(11+i),label:'DAY 2 第'+(i+1)+'戦'}));
+      const teams=c.teams.map((ids,index)=>{
+        const members=ids.map(id=>active.get(id));
+        if(!members.every(Boolean))return null;
+        const id=ids[0];
+        const carry=members.filter(p=>!p.day2_only).map(p=>rows.get('q1/'+p.id));
+        const games=quals.map(m=>rows.get(m.id+'/'+id));
+        const done=[...carry,...games].filter(Boolean);
+        const sum=rs=>rs.reduce((n,r)=>n+points(r,c),0);
+        const scores=[carry.every(Boolean)?sum(carry):null,...games.map(r=>r?points(r,c):null)];
+        return {id,index,members,name:members.map(p=>p.name).join(' ＆ '),scores,
+          total:sum(done), wins:done.filter(r=>r.placement===1).length,
+          kills:done.reduce((n,r)=>n+r.kills,0),best:Math.min(...done.map(r=>r.placement))};
+      }).filter(Boolean);
+      const ranks=[...teams].sort(compare);
+      const ready=ranks.length===c.teams.length && ranks.length>0 && ranks.every(p=>!p.scores.includes(null));
+      return {teams,ranks,quals,ready,matches:[],podium:ready?ranks:[]};
+    }
     const pointsMode=Number.isInteger(c.day2Rounds);
     const quals=Array.from({length:pointsMode?1+c.day2Rounds:c.rounds},(_,i)=>({
       id:'q'+(i+1),

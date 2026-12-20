@@ -3,19 +3,19 @@ start(async()=>{
   let state;
   function choices(){
     const id=Number(player.value);
-    const available=state.quals.filter(m=>m.id!=='q1'||(!state.players.find(p=>p.id===id)?.day2_only && !state.results.some(r=>r.player_id===id && r.match_id==='q1')));
+    const available=state.quals;
     game.replaceChildren(new Option('試合を選択',''),...available.map(m=>new Option(m.label,m.id)));
     game.disabled=!id;
   }
   async function load(){
     state=await snapshot();
-    player.replaceChildren(new Option('名前を選択',''),...state.players.map(p=>new Option(p.name,p.id)));
+    player.replaceChildren(new Option('チームを選択',''),...state.teams.map(p=>new Option(p.name,p.id)));
     choices();
   }
   await load();
   form.hidden=false;
   player.onchange=choices;
-  message("予選の得点は持ち越し、途中参加は0点スタートです。DAY 2 は全"+CUP.day2Rounds+"試合、1試合ずつ提出してください。");
+  message("チームの代表者が提出してください。DAY 2 は全"+CUP.day2Rounds+"試合、1試合ずつ提出してください。");
   form.onsubmit=async e=>{
     e.preventDefault();
     const file=$('#shot').files[0],id=Number(player.value),mid=game.value;
@@ -26,7 +26,7 @@ start(async()=>{
     try{
       message('送信中…');
       const current=await snapshot();
-      if(!current.players.some(p=>p.id===id && !(mid==='q1' && p.day2_only)) || !current.quals.some(m=>m.id===mid) || (mid==='q1' && current.results.some(r=>r.player_id===id && r.match_id===mid)))
+      if(!current.teams.some(p=>p.id===id) || !current.quals.some(m=>m.id===mid))
         return message('試合の受付状況が変更されました。ページを再読み込みしてください。');
       const path=crypto.randomUUID()+'.'+ext;
       await data(db.storage.from('screenshots').upload(path,file,{contentType:file.type}));

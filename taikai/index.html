@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第1回 身内フォトナ大会 | ponkan.fun</title>
-<meta name="description" content="12/19(土)予選・20(日)総合ポイント戦 20:00〜 身内だけのフォトナ大会。">
+<meta name="description" content="12/19(土)予選・20(日)デュオポイント戦 20:00〜 身内だけのフォトナ大会。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@500;800;900&family=Anton&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=duos1">
 </head>
 <body>
 
@@ -24,7 +24,7 @@
       <p class="kicker reveal">第1回</p>
       <h1 class="reveal d1">身内<br>フォトナ大会</h1>
       <div class="mode reveal d2"><b>マジのリロード<small>※ドゥームなし</small></b><i></i></div>
-      <div class="reveal d3"><div class="date"><span>12/19<small>(土)</small> 予選</span><span>12/20<small>(日)</small> 総合戦</span><span class="t">20:00〜</span></div></div>
+      <div class="reveal d3"><div class="date"><span>12/19<small>(土)</small> 予選</span><span>12/20<small>(日)</small> デュオ戦</span><span class="t">20:00〜</span></div></div>
       <div id="count" class="count reveal d4" aria-live="polite"></div>
     </div>
     <div class="hero-prize reveal d2">
@@ -68,17 +68,12 @@
 
   <section id="players">
     <div class="wrap">
-      <h2>参加者</h2>
-      <p class="sub">ENTRY · 8人</p>
+      <h2>参加チーム</h2>
+      <p class="sub">DUOS · 3チーム / 6人</p>
       <ul class="players">
-        <li><div class="av" aria-hidden="true"><span>ト</span></div><b>トイレ993</b></li>
-        <li><div class="av" aria-hidden="true"><span>P</span></div><b>PrintedMoth4531</b></li>
-        <li><div class="av" aria-hidden="true"><span>P</span></div><b>PINO GUY</b></li>
-        <li><div class="av" aria-hidden="true"><span>エ</span></div><b>エレックス610</b></li>
-        <li><div class="av" aria-hidden="true"><span>R</span></div><b>RYO261124</b></li>
-        <li><div class="av" aria-hidden="true"><span>k</span></div><b>koukiman777</b></li>
-        <li><div class="av" aria-hidden="true"><span>k</span></div><b>koenlorian</b></li>
-        <li><div class="av" aria-hidden="true"><span>ぽ</span></div><b>ぽんかん620</b></li>
+        <li><div class="av"><span>A</span></div><b>ぽんかん620<br>PINO GUY</b></li>
+        <li><div class="av"><span>B</span></div><b>PrintedMoth4531<br>エレックス610</b></li>
+        <li><div class="av"><span>C</span></div><b>koukiman777<br>RYO261124</b></li>
       </ul>
       <p class="players-note">6位以下の順位点は0点。観戦者は順位・キルの集計対象外です。</p>
     </div>
@@ -91,8 +86,8 @@
       <ol class="rules">
         <li><h3>ポイント勝負</h3><p>20:00ちょうどに、全員「せーの」で同時にマッチング。予選の得点を持ち越し、DAY 2 の4試合を加えた合計点で順位を決める。</p></li>
         <li><h3>ドゥームはノーカン</h3><p>ドゥームのマップ（Doomsday Island）に当たったら、その試合はノーカウントで潜り直し。</p></li>
-        <li><h3>身内は別チーム</h3><p>身内どうしで同じチームには入らない。全員別々に潜って、点数で勝負する。</p></li>
-        <li><h3>スクショで提出</h3><p>試合が終わったら、順位とキル数がわかるスクショを主催（Ponkan）に送る。</p></li>
+        <li><h3>デュオで参加</h3><p>指定の2人でチームを組む。順位点はチームに1回、キルは2人の合計で加点する。</p></li>
+        <li><h3>スクショで提出</h3><p>1試合につきチームで1回、代表者がチーム順位と2人分の合計キル数を提出する。</p></li>
       </ol>
 
       <div class="points-wrap">
@@ -113,7 +108,7 @@
 
   <section id="live">
     <div class="wrap">
-      <h2>総合順位表</h2><p class="sub">LIVE STANDINGS</p>
+      <h2>チーム順位表</h2><p class="sub">LIVE STANDINGS</p>
       <a class="action" href="submit/">結果を提出する →</a>
       <a class="action" href="#flow">大会の流れ ↓</a>
       <p id="msg" role="status">準備中</p>
@@ -128,15 +123,15 @@
         <article class="day">
           <p class="day-tag">DAY 1 · 12/19(土) 20:00〜</p>
           <h3>予選</h3>
-          <p>リロードを1試合。順位点と有効キルの合計が、DAY 2 のスタート時点の得点になります。</p>
+          <p>個人予選の得点をチームの2人分合算します。予選不参加の選手は持ち点0です。</p>
         </article>
         <article class="day">
           <p class="day-tag">DAY 2 · 12/20(日) 20:00〜</p>
-          <h3>総合ポイント戦</h3>
-          <p>全員でリロードを4試合。途中参加の選手は0点からスタート。予選とDAY 2 の合計で順位を決定。1位はカービィ、2位はももこ、3位はハムスケ！</p>
+          <h3>デュオポイント戦</h3>
+          <p>3チームでデュオのリロードを4試合。予選とDAY 2 の合計で順位を決定。1位はカービィ、2位はももこ、3位はハムスケ！</p>
         </article>
       </div>
-      <p class="players-note">同点の場合はビクロイ数 → 合計有効キル数 → 最高順位 → 登録順で決定します。</p>
+      <p class="players-note">同点の場合はビクロイ数 → 合計有効キル数 → 最高順位 → 代表IDの登録順で決定します。</p>
     </div>
   </section>
 <div id="podium" class="wrap"></div></main>
@@ -147,7 +142,7 @@
   <small style="position:relative;z-index:2">身内のファン大会です。Epic Gamesとは関係ありません。</small>
 </footer>
 
-<script src="config.js?v=players6"></script>
+<script src="config.js?v=duos1"></script>
 <script>
 (function(){
   var el=document.getElementById('count');
@@ -164,9 +159,9 @@
   tick(); setInterval(tick,1000);
 })();
 </script>
-<script src="js/logic.js?v=players6"></script>
-<script src="js/supabase.js?v=players6"></script>
-<script src="js/live.js?v=players6"></script>
+<script src="js/logic.js?v=duos1"></script>
+<script src="js/supabase.js?v=duos1"></script>
+<script src="js/live.js?v=duos1"></script>
 </body>
 </html>
 

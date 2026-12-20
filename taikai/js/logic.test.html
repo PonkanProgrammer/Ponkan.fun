@@ -1,6 +1,6 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><title>大会ロジック検証</title>
 <h1>大会ロジック検証</h1><pre></pre>
-<script src="logic.js?v=players6"></script><script>
+<script src="logic.js?v=duos1"></script><script>
 const c={rounds:3,points:[10,6,4,2,2],kill:1};
 const {points,compare,duel,calculate}=Tournament;
 let pass=0,fail=0;
@@ -64,5 +64,17 @@ check('途中参加も4試合必要',joined().ready,false);
 latePlayers.push({id:7,day2_only:true});day.at(-1).status='approved';
 for(let n=2;n<=5;n++)day.push(row(7,7,1,'q'+n));
 check('7人の最終順位と7位のキル点',[joined().podium.length,joined().ranks.find(p=>p.id===7).total],[7,4]);
+const duoCfg={...series,teams:[[8,3],[2,4],[6,5]]};
+const six=[2,3,4,5,6,8].map(id=>({id,day2_only:id>=5}));
+const games=[row(2,1,3),row(3,2,2),row(4,3,1),row(1,4,0)];
+const duos=()=>calculate(six,games,[],duoCfg);
+check('持ち越し',duos().teams.map(t=>t.total),[8,18,0]);
+for(const id of [8,2,6])for(let n=11;n<=14;n++)games.push(row(id,1,4,'q'+n));
+check('順位点はチームで1回',duos().teams.map(t=>t.total),[64,74,56]);
+check('12件で確定',duos().podium.map(t=>t.id),[2,8,6]);
+games.push(row(5,1,99,'q11'));
+check('相方の重複提出を除外',duos().teams[2].total,56);
+games[4].status='pending';
+check('チーム承認待ち',duos().ready,false);
 document.querySelector('h1').textContent=pass+'件成功 / '+fail+'件失敗';
 </script></html>

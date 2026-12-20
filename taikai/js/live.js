@@ -5,7 +5,7 @@ const dates=CUP.dates.map(d=>{
 });
 dates.forEach(({date,week,time},i)=>{
   const cell=all('.date span')[i];
-  cell.replaceChildren(date,el('small',week),i?' 総合戦':' 予選');
+  cell.replaceChildren(date,el('small',week),i?' デュオ戦':' 予選');
   if(dates[0].time!==dates[1].time) cell.append(' '+time+'〜');
   all('.day-tag')[i].textContent='DAY '+(i+1)+' · '+date+week+' '+time+'〜';
 });
@@ -22,13 +22,15 @@ if(CUP.points[3]!==CUP.points[4] || CUP.points.length!==5){
     const tr=el('tr');tr.append(el('td',(i+1)+'位'),el('td',pt));return tr;
   }),kill);
 }
-function render({players,ranks,quals,podium}){
-  $('#players .sub').textContent='ENTRY · '+players.length+'人';
-  $('.players').replaceChildren(...players.map(p=>{
+function render({teams,ranks,quals,podium}){
+  $('#players .sub').textContent='DUOS · '+teams.length+'チーム / '+(2*teams.length)+'人';
+  $('.players').replaceChildren(...teams.map(team=>{
     const li=el('li'),av=el('div','','av');
-    av.setAttribute('aria-hidden','true');
-    av.append(el('span',Array.from(p.name)[0]));
-    li.append(av,el('b',p.name));return li;
+    av.append(el('span','ABC'[team.index]??team.index+1));
+    const names=el('b');
+    names.append(team.members[0].name,el('br'),team.members[1].name);
+    li.append(av,names);
+    return li;
   }));
   const board=el('div','','board'),table=el('table');
   board.tabIndex=0;
@@ -39,14 +41,14 @@ function render({players,ranks,quals,podium}){
     cells.forEach((v,i)=>tr.append(el(tag,v??'—',i===2?'total':'')));
     table.append(tr);
   }
-  line('th',['順位','名前','合計',...quals.map((_,i)=>i?'第'+i+'戦':'予選'),'ビクロイ','有効キル']);
-  ranks.forEach((p,i)=>line('td',[i+1,p.name,p.total,...p.scores.map((v,i)=>p.day2_only && i===0?'不参加':v),p.wins,p.kills]));
+  line('th',['順位','チーム','合計','予選',...quals.map(m=>m.label.replace('DAY 2 ','')),'ビクロイ','有効キル']);
+  ranks.forEach((p,i)=>line('td',[i+1,p.members.map(m=>m.name).join('\n'),p.total,...p.scores,p.wins,p.kills]));
   const previous=$('.board');
   const offset=previous?.scrollLeft??0;
-  $('#scores').replaceChildren(board,el('p','予選＋DAY 2 の全'+quals.length+'試合を集計。途中参加は0点から。未承認は「—」で表示します。'));
+  $('#scores').replaceChildren(board,el('p','2人の予選得点＋DAY 2 の全'+quals.length+'試合を集計。未承認は「—」で表示します。'));
   board.scrollLeft=offset;
-  const approved=ranks.reduce((n,p)=>n+p.scores.filter(v=>v!==null).length,0);
-  message((podium.length?'最終順位確定':'暫定順位')+' ・ 承認済み '+approved+' / '+(ranks.length*quals.length-ranks.filter(p=>p.day2_only).length)+' 件 ・ 15秒ごとに更新');
+  const approved=ranks.reduce((n,p)=>n+p.scores.slice(1).filter(v=>v!==null).length,0);
+  message((podium.length?'最終順位確定':'暫定順位')+' ・ DAY 2 承認済み '+approved+' / '+(CUP.teams.length*quals.length)+' 件 ・ 15秒ごとに更新');
   const panel=el('section');
   panel.append(el('h2','最終順位'),...podium.map((p,i)=>el('p',(i+1)+'位　'+p.name+'　'+p.total+' pt　'+(CUP.prizes[i]??''),'panel')));
   $('#podium').replaceChildren(...(podium.length?[panel]:[]));
