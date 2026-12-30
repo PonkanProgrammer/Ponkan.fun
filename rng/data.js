@@ -1,7 +1,7 @@
 // ここだけ書きかえれば、リンクやオーラの中身を変えられる
 const LINKS = {
   play: "https://www.roblox.com/games/108224152661121",
-  discord: "", // Discordの招待リンクを入れると、いちばん下にボタンが出る
+  discord: "https://discord.gg/X6TkwXdEH7", // Discordの招待リンク。空にすると、上といちばん下のボタンが消える
 };
 
 // レア度：名前, 色, 「1 / いくつ」から上か（shared/RngConfig.luau の Rarities と同じ）

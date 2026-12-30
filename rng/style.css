@@ -30,6 +30,8 @@ nav i{position:relative;width:9px;height:9px;rotate:45deg;background:#000;border
 nav a:hover,nav .on{color:#fff}
 nav .on i,nav .past i{background:#fff}
 nav .on i{scale:1.5}
+.talk{display:flex;align-items:center;margin-left:auto;padding:0 clamp(12px,1.8vw,28px);font-weight:900;text-decoration:none;border-left:1px solid var(--line)}
+.talk:hover{background:#fff;color:#000}
 header .go{min-height:0;padding:0 clamp(20px,3vw,44px)}
 
 /* 引く */
@@ -175,6 +177,8 @@ footer{background:#000 url(img/genesis.webp) center 30%/cover;position:relative}
   .line em{margin:0}
 }
 @media(max-width:600px){
+  .talk{display:none}
+  nav a span,header .go{white-space:nowrap}
   h1{font-size:17.2vw;line-height:.86}
   h1 span{display:block}
   .bar{display:grid;grid-template-columns:minmax(0,1fr) 92px}

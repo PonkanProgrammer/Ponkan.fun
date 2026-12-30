@@ -243,7 +243,7 @@ watch.observe(hero); watch.observe(movie); watch.observe($("sky"));
 
 /* ---- リンク ---- */
 for (const a of document.querySelectorAll(".play")) a.href = LINKS.play;
-if (LINKS.discord) { $("discord").href = LINKS.discord; $("discord").hidden = false; }
+if (LINKS.discord) for (const a of document.querySelectorAll(".discord")) { a.href = LINKS.discord; a.hidden = false; }
 $("copy").onclick = async () => {
   const t = $("copy").lastElementChild;
   try { await navigator.clipboard.writeText("@Ponkan_rblx"); t.textContent = "コピーした"; } catch { t.textContent = "コピーできない"; }
