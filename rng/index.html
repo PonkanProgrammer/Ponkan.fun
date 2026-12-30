@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ponkan's RNG</title>
+<meta name="description" content="ROLLを押すだけ。宇宙を旅しながら、104種類のオーラを集めるRobloxのゲーム。">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ponkan's RNG">
+<meta property="og:description" content="ROLLを押すだけ。85億分の1を、引け。">
+<meta property="og:url" content="https://ponkan.fun/rng/">
+<meta property="og:image" content="https://ponkan.fun/rng/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Montserrat:wght@700;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <nav aria-label="ページの中">
+    <a href="#roll"><i></i><span>引く</span></a>
+    <a href="#scenes"><i></i><span>カットシーン</span></a>
+    <a href="#w1"><i></i><span>宇宙</span></a>
+    <a href="#w2"><i></i><span>ネットワーク</span></a>
+    <a href="#w3"><i></i><span>裏側</span></a>
+    <a href="#sky"><i></i><span>昼と夜</span></a>
+    <a href="#book"><i></i><span>図鑑</span></a>
+  </nav>
+  <a class="go play" href="https://www.roblox.com/games/108224152661121">遊ぶ</a>
+</header>
+
+<main>
+<section id="roll" class="hero">
+  <video id="galaxy" src="video/galaxy.mp4" poster="img/p_galaxy.webp" autoplay muted loop playsinline aria-hidden="true"></video>
+  <video id="scene" muted playsinline aria-hidden="true"></video>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="card" class="card" hidden>
+    <p><b id="cTier"></b> <small id="cNew"></small></p>
+    <strong id="cName"></strong>
+    <em id="cOdds"></em>
+  </div>
+  <p id="say" class="say" aria-live="polite"></p>
+  <div class="front">
+    <h1>PONKAN'S <span>RNG</span></h1>
+    <div class="bar">
+      <button id="btnRoll" type="button"><kbd>E</kbd><span>ROLL</span></button>
+      <button id="btnAuto" type="button" aria-pressed="false">AUTO<small>OFF</small></button>
+      <div class="pick" role="group" aria-label="引くワールド">
+        <button type="button" data-w="1" aria-pressed="true">宇宙</button>
+        <button type="button" data-w="2" aria-pressed="false">ネットワーク</button>
+        <button type="button" data-w="3" aria-pressed="false">裏側</button>
+      </div>
+    </div>
+    <p id="stat">ここで引けます。確率はゲームと同じ、運は1倍。</p>
+  </div>
+</section>
+
+<section id="scenes" class="band">
+  <h2>レアなほど、ド派手に。</h2>
+  <p class="lead">オーラごとに、ちがう物語が流れます。</p>
+  <div class="cinema">
+    <figure>
+      <video id="movie" muted loop playsinline preload="none"></video>
+      <figcaption><b id="mTier"></b><strong id="mName"></strong><em id="mOdds"></em></figcaption>
+    </figure>
+    <div id="reel" role="group" aria-label="カットシーンをえらぶ"></div>
+  </div>
+</section>
+
+<section id="w1" class="world space">
+  <img class="wide" src="img/w1_saturn.webp" alt="土星の輪のそばにうかぶ宇宙ステーション" loading="lazy">
+  <div class="band">
+    <h2>宇宙</h2>
+    <p class="lead">1億3000万光年はなれた島から、太陽系をめざす旅。引いた回数のぶんだけ近づいて、着いた星には降りられます。</p>
+    <ol class="line" data-line="1"></ol>
+    <div class="shots two">
+      <figure><img src="img/sky_day.webp" alt="はじまりの島の昼" loading="lazy"><figcaption>はじまりの島</figcaption></figure>
+      <figure><img src="img/w1_crystal.webp" alt="結晶がうかぶ星" loading="lazy"><figcaption>結晶の星</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="w2" class="world net">
+  <img class="wide" src="img/w2_net.webp" alt="白いネットワークの世界" loading="lazy">
+  <div class="band">
+    <h2>ネットワークの世界</h2>
+    <p class="lead">地球に着いたら、人工衛星のアンテナからネットの中へ。ここでしか出ないオーラが23種類あります。</p>
+    <ol class="line" data-line="2"></ol>
+    <div class="shots two">
+      <figure><img src="img/w2_mail.webp" alt="手紙の町" loading="lazy"><figcaption>手紙の町</figcaption></figure>
+      <figure><img src="img/w2_lost.webp" alt="404の海" loading="lazy"><figcaption>404の海</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="w3" class="world back">
+  <img class="wide" src="img/w3_under.webp" alt="ゲームの床の下に広がる灰色の世界" loading="lazy">
+  <div class="band">
+    <h2>ゲームの裏側</h2>
+    <p class="lead">404の海の床をすりぬけた先は、作者も作っていないはずの場所。ここだけのオーラが20種類あります。</p>
+    <ol class="line" data-line="3"></ol>
+    <div class="shots four">
+      <figure><img src="img/w3_bin.webp" alt="パーツ置き場" loading="lazy"><figcaption>パーツ置き場</figcaption></figure>
+      <figure><img src="img/w3_draft.webp" alt="没になった町" loading="lazy"><figcaption>没になった町</figcaption></figure>
+      <figure><img src="img/w3_code.webp" alt="コードの森" loading="lazy"><figcaption>コードの森</figcaption></figure>
+      <figure><img src="img/w3_origin.webp" alt="原点" loading="lazy"><figcaption>原点</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="sky" class="sky">
+  <div id="skies" aria-hidden="true"></div>
+  <div class="now">
+    <h2>いま、ゲームの中は<b id="half">昼</b></h2>
+    <p id="clock">12:00</p>
+  </div>
+  <div class="biome">
+    <div id="biomes" role="group" aria-label="空をえらぶ"></div>
+    <p id="biomeNote"></p>
+  </div>
+</section>
+
+<section id="book" class="band book">
+  <h2>104種類のオーラ</h2>
+  <p class="lead">名前は、引くまで秘密。上のROLLで引いたオーラは、ここで名前が開きます。</p>
+  <div class="tools">
+    <div class="pick" role="group" aria-label="ワールドでしぼる">
+      <button type="button" data-f="0" aria-pressed="true">すべて</button>
+      <button type="button" data-f="1" aria-pressed="false">宇宙</button>
+      <button type="button" data-f="2" aria-pressed="false">ネットワーク</button>
+      <button type="button" data-f="3" aria-pressed="false">裏側</button>
+    </div>
+    <p id="found"></p>
+  </div>
+  <div id="grid"></div>
+</section>
+</main>
+
+<footer>
+  <div class="end">
+    <h2>Robloxで検索</h2>
+    <button id="copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 1 0 4.2 12.6L20 21.4l1.4-1.4-5.8-5.8A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg><span>@Ponkan_rblx</span><small>コピー</small></button>
+    <p>プロフィールから入れます。</p>
+    <p class="links"><a class="go play" href="https://www.roblox.com/games/108224152661121">Robloxで遊ぶ</a><a class="go line2" id="discord" href="#" hidden>Discordに入る</a></p>
+  </div>
+  <div class="foot">
+    <a href="https://ponkan.fun">ponkan.fun</a>
+    <span>天の川の画像：NASA/JPL-Caltech/R. Hurt</span>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

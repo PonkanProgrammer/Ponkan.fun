@@ -1,0 +1,189 @@
+:root{color-scheme:dark;--k:#000;--w:#fff;--dim:#a6a6ac;--line:#ffffff40;
+  --num:"Michroma","Montserrat",sans-serif;--big:"Montserrat","Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;
+  --side:max(5vw,16px)}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:56px;-webkit-text-size-adjust:100%}
+body{background:var(--k);color:var(--w);font:500 16px/1.8 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+img,video{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;border-radius:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+em{font-style:normal;font-family:var(--num);font-size:14px}
+h1,h2{font-family:var(--big);font-weight:900;line-height:1.08}
+h2{font-size:clamp(32px,6.4vw,88px);letter-spacing:-.02em;text-wrap:balance;word-break:auto-phrase}
+.lead{max-width:36em;margin-top:18px;font-size:clamp(16px,1.35vw,19px)}
+.band{padding:clamp(56px,9vw,140px) var(--side)}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;background:var(--w);color:var(--k);font-weight:900;text-decoration:none}
+.go:hover{background:#d8d8dc}
+.line2{background:none;color:var(--w);box-shadow:inset 0 0 0 2px var(--w)}
+.line2:hover{background:var(--w);color:var(--k)}
+
+/* 上の列：ゲームの旅の線と同じ形 */
+header{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:stretch;justify-content:space-between;height:56px;background:#000;border-bottom:1px solid var(--line);padding-left:calc(var(--side) - 12px)}
+nav{display:flex;position:relative}
+nav a{position:relative;display:grid;place-items:center;align-content:center;gap:5px;padding:0 clamp(12px,1.5vw,24px);font-size:13px;font-weight:700;line-height:1;text-decoration:none;color:var(--dim)}
+nav a::before{content:"";position:absolute;left:0;right:0;top:19px;height:1px;background:#ffffff70}
+nav a:first-child::before{left:50%}nav a:last-child::before{right:50%}
+nav i{position:relative;width:9px;height:9px;rotate:45deg;background:#000;border:1px solid #fff}
+nav a:hover,nav .on{color:#fff}
+nav .on i,nav .past i{background:#fff}
+nav .on i{scale:1.5}
+header .go{min-height:0;padding:0 clamp(20px,3vw,44px)}
+
+/* 引く */
+.hero{position:relative;height:100svh;min-height:620px;overflow:hidden;background:#000;display:flex;align-items:flex-end}
+.hero>video,.hero>canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#galaxy{object-position:50% 40%}
+#scene{opacity:0}
+.playing #scene{opacity:1}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:62%;background:linear-gradient(#0000,#000c 62%,#000);pointer-events:none}
+.playing::after{height:40%}
+.front{position:relative;z-index:2;width:100%;padding:0 var(--side) clamp(20px,3.4vh,40px)}
+h1{font-size:clamp(54px,12.1vw,250px);letter-spacing:-.055em;line-height:.86;white-space:nowrap;margin-left:-.05em;transition:opacity .3s}
+.playing h1{opacity:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:clamp(20px,3.4vh,40px)}
+.bar button{min-height:60px;background:#000;box-shadow:inset 0 0 0 1px #ffffff80;font-weight:700}
+#btnRoll{display:flex;align-items:stretch;padding:0;font:900 24px/1 var(--big);min-width:290px}
+#btnRoll kbd{display:grid;place-items:center;width:60px;background:#fff;color:#000;font:inherit;font-size:18px}
+#btnRoll span{flex:1;display:grid;place-items:center}
+#btnRoll:hover,#btnRoll:active{background:#fff;color:#000}
+#btnRoll:active{translate:0 2px}
+#btnAuto{display:grid;place-content:center;justify-items:center;width:104px;font:700 16px/1.3 var(--big)}
+#btnAuto small{font-size:13px;color:var(--dim)}
+[aria-pressed=true]#btnAuto{background:#fff;color:#000}
+[aria-pressed=true]#btnAuto small{color:#000}
+.pick{display:flex;flex-wrap:wrap}
+.pick button{padding:0 18px;margin-right:-1px;box-shadow:inset 0 0 0 1px #ffffff80;font-weight:700}
+.pick [aria-pressed=true]{background:#fff;color:#000}
+#stat{margin-top:14px;font-size:14px;min-height:1.8em}
+
+.card{position:absolute;z-index:3;left:50%;top:clamp(84px,17vh,190px);width:min(620px,100vw - 32px);translate:-50% 0;padding:18px 26px 20px 34px;background:#0e0e10ee;--c:#fff}
+.card::before{content:"";position:absolute;inset:0 auto 0 0;width:10px;background:var(--c)}
+.rain::before{background:linear-gradient(#ff5a5a,#ffc83c,#5ae678,#50b4ff,#ff78dc)!important}
+.card b{color:var(--c)}
+.card small{font-size:14px;color:var(--dim);margin-left:8px}
+.card strong{display:block;font:900 clamp(28px,4.4vw,48px)/1.2 var(--big);margin:2px 0 10px;overflow-wrap:anywhere}
+.card.spin strong{color:#8a8a92}
+.card.hit{animation:hit .32s cubic-bezier(.2,1.6,.4,1)}
+@keyframes hit{from{translate:-50% 0;scale:1.12}}
+
+/* カットシーン */
+#scenes{padding-inline:0}
+#scenes h2,#scenes .lead{padding-inline:var(--side)}
+.cinema{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,23vw);margin-top:clamp(28px,4vw,56px);background:#0b0b0d}
+.cinema figure{position:relative;overflow:hidden;aspect-ratio:16/9;width:100%;align-self:start}
+#movie{width:100%;height:100%;object-fit:cover}
+figcaption{font-weight:700}
+.cinema figcaption{position:absolute;left:0;bottom:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 18px;padding:12px 24px 12px var(--side);background:#000}
+.cinema figcaption strong{font:900 clamp(18px,2vw,30px)/1.3 var(--big)}
+#reel{overflow-y:auto;height:0;min-height:100%;scrollbar-color:#fff #222;scrollbar-width:thin}
+#reel button{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:14px;width:100%;text-align:left;padding:0;border-bottom:1px solid #000;line-height:1.35}
+#reel img{width:104px;height:66px;object-fit:cover}
+#reel b{display:block;font-size:15px}
+#reel em{font-size:13px;color:var(--dim)}
+#reel button:hover{background:#232327}
+#reel [aria-pressed=true]{background:#fff;color:#000}
+#reel [aria-pressed=true] em{color:#333}
+
+/* ワールド */
+.world{position:relative}
+.wide{width:100%;height:min(82vh,56vw);object-fit:cover}
+.world .band{padding-top:clamp(28px,4vw,60px)}
+.net{background:#fff;color:#000}
+.back{background:#a3a2a5;color:#000;background-image:linear-gradient(45deg,#9a999c 25%,#0000 25% 75%,#9a999c 75%),linear-gradient(45deg,#9a999c 25%,#0000 25% 75%,#9a999c 75%);background-size:240px 240px;background-position:0 0,120px 120px}
+.edge{position:absolute;left:0;right:0;top:-1px;height:clamp(40px,7vw,110px);width:100%;z-index:1}
+.line{list-style:none;padding:0;margin:clamp(36px,5vw,72px) 0;display:flex;--t:currentColor}
+.line li{flex:1;position:relative;padding-top:30px;font-weight:700;line-height:1.4;font-size:15px;padding-right:10px}
+.line li::before{content:"";position:absolute;left:0;right:0;top:8px;height:2px;background:var(--t)}
+.line li:last-child::before{display:none}
+.line li::after{content:"";position:absolute;left:1px;top:2px;width:13px;height:13px;rotate:45deg;background:var(--t)}
+.line em{display:block;margin-top:4px;font-size:13px}
+.shots{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.shots img{width:100%;aspect-ratio:16/8;object-fit:cover}
+.shots figcaption{margin-top:8px}
+
+/* 昼と夜 */
+.sky{position:relative;min-height:calc(100svh - 56px);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;background:#04060e}
+#skies img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s linear}
+.sky::before,.sky::after{content:"";position:absolute;left:0;right:0;z-index:1;pointer-events:none}
+.sky::before{top:0;height:46%;background:linear-gradient(#000a,#0000)}
+.sky::after{bottom:0;height:30%;background:linear-gradient(#0000,#000a)}
+.now,.biome{position:relative;z-index:2;padding:clamp(56px,7vw,100px) var(--side) 0}
+.now h2{font-size:clamp(24px,3.4vw,48px)}
+.now b{margin-left:.35em;background:#fff;color:#000;padding:0 .3em}
+#clock{font:400 clamp(64px,15vw,230px)/1.1 var(--num);letter-spacing:-.06em;font-variant-numeric:tabular-nums;margin-left:-.05em}
+.biome{padding-block:0 clamp(24px,4vw,56px)}
+#biomes{display:flex;flex-wrap:wrap}
+#biomes button{padding:0 20px;min-height:52px;background:#000;box-shadow:inset 0 0 0 1px #ffffff60;margin:0 -1px -1px 0;font-weight:700}
+#biomes [aria-pressed=true]{background:#fff;color:#000}
+#biomeNote{background:#000;padding:14px 20px;max-width:46em;margin-top:1px;min-height:5.2em}
+
+/* 図鑑 */
+.book{background:#fff;color:#000;color-scheme:light}
+.tools{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin:clamp(24px,3vw,44px) 0 12px}
+.tools .pick button{box-shadow:inset 0 0 0 1px #000}
+.tools .pick [aria-pressed=true]{background:#000;color:#fff}
+#found{font-weight:700}
+.book h3{display:flex;align-items:baseline;gap:14px;font:900 22px/1.3 var(--big);margin:34px 0 10px}
+.book h3 small{font-size:14px;font-weight:500}
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.cell{display:grid;align-content:center;min-height:74px;padding:10px 14px 10px 24px;background:#121214;color:#fff;position:relative;line-height:1.4;--c:#fff}
+.cell::before{content:"";position:absolute;inset:0 auto 0 0;width:8px;background:var(--c)}
+.cell b{font-size:15px;overflow-wrap:anywhere}
+.cell.no b{color:#85858d}
+.cell em{font-size:13px;color:#c9c9cf}
+.cell small{font-size:13px;color:#c9c9cf}
+
+/* おわり */
+footer{background:#000 url(img/genesis.webp) center 30%/cover;position:relative}
+.end{display:grid;justify-items:center;text-align:center;gap:18px;padding:clamp(120px,20vw,300px) var(--side) clamp(48px,6vw,90px);background:linear-gradient(#0000,#000b 55%,#000)}
+#copy{display:flex;align-items:center;gap:14px;background:#fff;color:#000;padding:0 20px;min-height:72px;width:min(620px,100%);font:900 clamp(20px,3vw,34px)/1 var(--big);text-align:left}
+#copy svg{width:30px;flex:none}
+#copy span{flex:1}
+#copy small{font-size:14px;font-weight:700}
+.links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.foot{display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-between;padding:20px var(--side) 28px;background:#000;font-size:14px;color:var(--dim)}
+.foot a{color:#fff;font-weight:700}
+
+@media(min-width:1200px){.four{grid-template-columns:repeat(4,minmax(0,1fr))}.four img{aspect-ratio:4/3}}
+@media(max-width:900px){
+  nav a{padding:0 9px}
+  nav a:not(.on) span{display:none}
+  nav a{align-content:start;padding-top:15px}
+  .cinema{grid-template-columns:minmax(0,1fr)}
+  #reel{display:flex;height:auto;min-height:0;overflow:auto hidden}
+  #reel button{flex:0 0 150px;display:block;padding-bottom:10px}
+  #reel img{width:150px;height:84px;margin-bottom:8px}
+  #reel b,#reel em{padding-inline:10px;display:block}
+  .cinema figcaption{position:static;padding-block:14px}
+  .cinema figure{aspect-ratio:auto}
+  #movie{aspect-ratio:16/9;height:auto}
+  .line{display:grid;gap:0}
+  .line li{padding:0 0 22px 34px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;font-size:16px}
+  .line li::before{left:7px;right:auto;top:12px;bottom:-12px;width:2px;height:auto}
+  .line li::after{top:6px}
+  .line em{margin:0}
+}
+@media(max-width:600px){
+  h1{font-size:17.2vw;line-height:.86}
+  h1 span{display:block}
+  .bar{display:grid;grid-template-columns:minmax(0,1fr) 92px}
+  #btnRoll{min-width:0}
+  #btnRoll kbd{display:none}
+  #skies img{height:64%;object-position:42% 0}
+  .sky::before{height:34%}
+  .sky::after{height:52%;background:linear-gradient(#0000,#04060e 32%)}
+  .now{padding-top:28px}
+  #btnAuto{width:auto}
+  .bar .pick{grid-column:1/-1;flex-wrap:nowrap}
+  .bar .pick button{flex:1 1 auto;padding:0 6px;min-height:46px;font-size:14px}
+  .wide{height:62vw}
+  .shots{grid-template-columns:minmax(0,1fr)}
+  .set{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cell{padding:10px 8px 10px 18px}
+  .cell em{font-size:13px;letter-spacing:-.06em}
+  #biomes button{padding:0 14px;min-height:46px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
