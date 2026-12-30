@@ -160,7 +160,7 @@ edge("w2", "#000", [6, 3, 3, 8, 5, 2, 2, 4, 1, 1, 6, 9, 4, 4, 2, 7, 3, 3, 5, 2])
 edge("w3", "#fff", [2, 5, 5, 1, 7, 4, 2, 2, 8, 3, 3, 6, 1, 4, 9, 5, 2, 2, 6, 3]);
 
 /* ---- 昼と夜。ゲームと同じ式：サーバーの時計を600秒で割る ---- */
-const SKIES = ["night", "day", "meteor", "aurora", "solar", "eclipse", "mirage", "mirage_night"];
+const SKIES = ["night", "day", "meteor", "aurora", "solar", "eclipse", "newyear", "mirage", "mirage_night"];
 let sky = "now", skyLoaded = false;
 const layer = {};
 function loadSkies() {
@@ -185,6 +185,22 @@ setSky("now");
 let skySeen = false;
 setInterval(() => { if (skySeen && !document.hidden) tick(); }, 416);
 
+/* ---- 年明けイベント。ゲームの shared/NewYear と同じ：日本時間の1月1日 0:00 から3日間、毎時0分から10分 ---- */
+function eventTick() {
+  const HOUR = 3600e3, DAY = 24 * HOUR, now = Date.now(), at = y => Date.UTC(y, 0, 1) - 9 * HOUR;
+  let year = new Date(now + 9 * HOUR).getUTCFullYear();
+  if (now >= at(year) + 3 * DAY) year++;
+  const first = at(year), last = first + 3 * DAY;
+  $("event").hidden = now < first - 7 * DAY; // 1週間前から出す。終わると、つぎの年まで消える
+  if ($("event").hidden) return;
+  const past = (now - first) % HOUR, open = now >= first && past < HOUR / 6;
+  const next = now < first ? first : now - past + HOUR;
+  const left = Math.ceil(((open ? now - past + HOUR / 6 : next < last ? next : last) - now) / 1000);
+  $("evSay").textContent = now < first ? `${year}年まで` : open ? "いま「年明けの空」。のこり" : next < last ? "つぎの「年明けの空」まで" : "イベントの終わりまで";
+  $("evClock").textContent = [left / 3600, left / 60 % 60, left % 60].map(n => String(Math.floor(n)).padStart(2, "0")).join(":");
+}
+eventTick(); setInterval(eventTick, 1000);
+
 /* ---- 図鑑 ---- */
 const open = new Set(SCENES.map(s => s[1]));
 let filter = 0;
@@ -194,11 +210,11 @@ function book() {
     const set = list.filter(a => tierOf(a) === t).sort((a, b) => a.odds - b.odds);
     return set.length ? `<h3>${r[0]}<small>${set.length}種類</small></h3><div class="set">${set.map(a => {
       const known = save.found[a.id] || open.has(a.id);
-      const how = a.only === "mirage" ? "バイオーム「ミラージュ」だけ" : a.only === "dark" ? "「禁じられた周波数」だけ" : "";
+      const how = a.only === "mirage" ? "バイオーム「ミラージュ」だけ" : a.only === "dark" ? "「禁じられた周波数」だけ" : a.only === "newyear" ? "年明けイベントだけ" : "";
       return `<div class="cell${known ? "" : " no"}${t === 8 ? " rain" : ""}" style="--c:${r[1]}"><b>${known ? a.name : "？？？"}</b><em>${oddsText(a)}</em>${how ? `<small>${how}</small>` : ""}</div>`;
     }).join("")}</div>` : "";
   }).join("");
-  $("found").textContent = `このサイトで見つけた：${auras.filter(a => save.found[a.id]).length} / 104`;
+  $("found").textContent = `このサイトで見つけた：${auras.filter(a => save.found[a.id]).length} / ${auras.length}`;
 }
 document.querySelector(".tools .pick").onclick = e => { const b = e.target.closest("button"); if (b) { filter = +b.dataset.f; press(b.parentNode, b); book(); } };
 book(); stat();

@@ -69,6 +69,12 @@ h1{font-size:clamp(54px,12.1vw,250px);letter-spacing:-.055em;line-height:.86;whi
 .card.hit{animation:hit .32s cubic-bezier(.2,1.6,.4,1)}
 @keyframes hit{from{translate:-50% 0;scale:1.12}}
 
+/* 年明けイベント */
+.event{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,38vw);align-items:center;gap:0 4vw;padding:clamp(40px,5vw,80px) var(--side);background:#000}
+#evSay{margin-top:clamp(18px,2.4vw,36px);font-weight:700;font-size:clamp(16px,1.6vw,22px)}
+#evClock{font:400 clamp(38px,7vw,112px)/1.2 var(--num);letter-spacing:-.05em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.event img{width:100%;aspect-ratio:1;object-fit:cover}
+
 /* カットシーン */
 #scenes{padding-inline:0}
 #scenes h2,#scenes .lead{padding-inline:var(--side)}
@@ -153,6 +159,8 @@ footer{background:#000 url(img/genesis.webp) center 30%/cover;position:relative}
   nav a:not(.on) span{display:none}
   nav a{align-content:start;padding-top:15px}
   .cinema{grid-template-columns:minmax(0,1fr)}
+  .event{grid-template-columns:minmax(0,1fr)}
+  .event img{width:min(100%,420px);margin:12px auto 0}
   #reel{display:flex;height:auto;min-height:0;overflow:auto hidden}
   #reel button{flex:0 0 150px;display:block;padding-bottom:10px}
   #reel img{width:150px;height:84px;margin-bottom:8px}
