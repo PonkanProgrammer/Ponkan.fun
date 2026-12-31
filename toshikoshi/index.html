@@ -213,6 +213,7 @@ const SONGS=[
  {id:"tickbb",t:"TICKING（Bass Boosted）",by:"TIN",m:"重低音ドロップ",hit:51.27,len:240,re:/ticking/i,yt:"ZQlQklqfegs",guess:true},
  {id:"hopes",t:"夢と希望",by:"Toby Fox",m:"イントロ明けで一気に走り出す",hit:22.46,re:/^(?!.*field).*(hopes[\s_-]*(and|&)[\s_-]*dreams|夢と希望)/i,yt:"rB9NtfWenTs",guess:true,g:"依頼曲"},
  {id:"lucky",t:"Lucky Girl Syndrome",by:"ILLIT",m:"サビで年が明ける",hit:35.41,yh:38.8,re:/lucky[\s_-]*girl/i,yt:"UCmgGZbfjmk",g:"依頼曲"},
+ {id:"portals",t:"Portals",by:"Alan Silvestri",m:"「アッセンブル」の瞬間（アベンジャーズ／エンドゲーム）",hit:120,re:/portals/i,yt:"F_mhWxOjxp4",guess:true,g:"依頼曲"},
  {id:"own",t:"ほかの曲",m:"好きな動画やmp3で、位置も自分で決める",hit:30,g:"自分で選ぶ"}
 ];
 const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem("tk_"+k));return v??d}catch{return d}};
@@ -420,7 +421,7 @@ document.addEventListener("click",()=>{if(st.armed&&ctx&&ctx.state!=="running")c
 /* ---- VFX ---- */
 const FX=(()=>{
  const bg=$("stars"),ft=$("fx"),B=bg.getContext("2d"),F=ft.getContext("2d"),R=Math.random,TAU=6.2832,root=document.documentElement;
- const PAL={count:["#FF8A00","#FFD36B","#FFF3DC","dot"],pigstep:["#FF5A1F","#FFB21C","#C9281A","sq"],seek:["#FF2A14","#FFD9B0","#B0160C","line"],mega:["#35E6FF","#FFE93B","#FFFFFF","sq"],lucky:["#86E05A","#FFB8DC","#FFF3A8","dot"],hopes:["#FF6AD5","#6AE4FF","#FFE76A","dot"],petty:["#FFB03A","#FF7A3C","#7FC4FF","dot"],vivant:["#FFC766","#E2481A","#FFF0C8","sand"],m83:["#FF7AC6","#7AD8FF","#9C8CFF","dot"],ticking:["#7DFFB2","#E9FFF3","#FF6A4D","tick"],tickbb:["#FF4D8D","#FFD0E2","#7DFFB2","tick"],own:["#FF8A00","#9C8CFF","#FFF3DC","dot"]};
+ const PAL={count:["#FF8A00","#FFD36B","#FFF3DC","dot"],pigstep:["#FF5A1F","#FFB21C","#C9281A","sq"],seek:["#FF2A14","#FFD9B0","#B0160C","line"],mega:["#35E6FF","#FFE93B","#FFFFFF","sq"],portals:["#FFC34D","#5AB0FF","#E8413A","line"],lucky:["#86E05A","#FFB8DC","#FFF3A8","dot"],hopes:["#FF6AD5","#6AE4FF","#FFE76A","dot"],petty:["#FFB03A","#FF7A3C","#7FC4FF","dot"],vivant:["#FFC766","#E2481A","#FFF0C8","sand"],m83:["#FF7AC6","#7AD8FF","#9C8CFF","dot"],ticking:["#7DFFB2","#E9FFF3","#FF6A4D","tick"],tickbb:["#FF4D8D","#FFD0E2","#7DFFB2","tick"],own:["#FF8A00","#9C8CFF","#FFF3DC","dot"]};
  let W=0,H=0,last=0,sec=-1,since=0,next=0,shoot=4,warp=0,boom=0,low=0,peak=0,shake=0;
  const star=[...Array(170)].map(()=>({a:R()*TAU,d:.05+R()*1.1,z:.15+R()*.85,o:R()>.86,k:R()*TAU})),amb=[...Array(46)].map(()=>({x:R(),y:R(),z:.3+R()*.7,k:R()*TAU}));
  const SW=()=>document.querySelector(".show").offsetWidth;let c1="",P=[],Q=[],rings=[],rockets=[],sh=[]; // P=奥の粒 Q=手前の粒
