@@ -260,10 +260,10 @@ function sync(){ // 0時から逆算した開始時刻に、ずっと合わせ�
  plan=ideal;node=wait>=0?play(b,ideal,0):play(b,0,-wait);window.__tk={plan,hit:hitOf(s),wait}}
 
 /* ---- YouTubeの埋め込み ---- */
-const Y={p:null,id:null,ok:false,primed:false,phase:"",smp:[],lat:.3,err:null,say:"",hold:0,cut:0,
+const Y={p:null,id:null,ok:false,primed:false,phase:"",smp:[],lat:.3,sk:.12,n:0,cal:0,err:null,say:"",cut:0,
  note(t,c){$("ytn").textContent=t;$("ytn").className=c||""},
  load(id){
-  if(this.id===id)return;this.id=id;this.primed=false;this.bad=false;$("ytr").hidden=true;this.note("動画を読み込み中…");
+  if(this.id===id)return;this.id=id;this.primed=false;this.bad=false;this.cal=0;$("ytr").hidden=true;this.note("動画を読み込み中…");
   if(this.p){if(this.ok){this.p.setPlaybackRate(1);this.p.cueVideoById(id);this.ask()}return}
   this.p={};const make=()=>{this.p=new YT.Player("ytp",{videoId:id,width:"100%",height:"100%",playerVars:{playsinline:1,rel:0,origin:location.origin},events:{
     onReady:()=>{this.ok=true;if(this.id!==id)this.p.cueVideoById(this.id);this.ask()},
@@ -274,25 +274,35 @@ const Y={p:null,id:null,ok:false,primed:false,phase:"",smp:[],lat:.3,err:null,sa
  preview(h){if(!this.primed)return this.ask();this.p.seekTo(Math.max(0,h-3),true);this.p.playVideo();clearTimeout(this.cut);this.cut=setTimeout(()=>{if(!st.armed)this.p.pauseVideo()},7000);$("yt").scrollIntoView({block:"center"})},
  rem(){return(st.target-Date.now())/1000},
  arm(){ // 0時に間に合う位置へ動かして、止めたまま待つ
-  clearTimeout(this.cut);const h=hitOf(cur()),r=this.rem();this.from=h<r-3?0:Math.max(0,h-(r-4));this.phase="wait";this.err=null;this.say="";this.smp=[];this.hold=0;
+  clearTimeout(this.cut);const h=hitOf(cur()),r=this.rem();this.from=h<r-3?0:Math.max(0,h-(r-4));this.phase="wait";this.err=null;this.say="";this.smp=[];this.n=0;
   this.p.setPlaybackRate(1);this.p.pauseVideo();this.p.seekTo(this.from,true)},
  disarm(){this.phase="";this.say="";if(this.ok&&this.primed){this.p.setPlaybackRate(1);this.p.pauseVideo();this.p.seekTo(0,true)}},
+ prep(now,s,c){ // 広告が終わったら一度だけ頭から鳴らし、▶から音が出るまでの遅れを測る
+  const done=()=>{this.cal=0;this.primed=true;this.p.pauseVideo();this.p.seekTo(0,true);this.note("準備OK。セットできます。","ok");buttons()};
+  if(!this.cal){if(s===1&&c>.8){this.cal=1;this.t0=now;this.smp=[];this.p.pauseVideo();this.p.seekTo(0,true);this.note("再生のタイミングを測っています…")}return}
+  if(this.cal===1){if(now-this.t0>900){this.cal=2;this.t0=now;this.p.playVideo()}return}
+  if(s===1&&c>.05&&c<now/1000-this.t0/1000+.3)this.smp.push(c-now/1000);
+  if(this.smp.length>=16){const l=-Math.max(...this.smp)-this.t0/1000;if(l>=0&&l<2.5)this.lat=l;done()}else if(now-this.t0>6000)done()},
  tick(){
   if(!this.ok||!this.p.getPlayerState)return;const now=Date.now(),s=this.p.getPlayerState(),c=this.p.getCurrentTime()||0;
   if(s===1){const b=c-now/1000;this.vb=this.vb==null||Math.abs(b-this.vb)>.6?b:Math.max(b,this.vb-.004)}else this.vb=null; // 表示用の再生位置
-  if(!st.armed){if(!this.primed&&!this.bad&&s===1&&c>.8){this.primed=true;this.p.pauseVideo();this.p.seekTo(0,true);this.note("準備OK。セットできます。","ok");buttons()}return}
+  if(!st.armed){if(!this.primed&&!this.bad)this.prep(now,s,c);return}
   if(!this.phase)return;const h=hitOf(cur()),r=this.rem()-st.adj/1000;
   if(this.phase==="wait"){if(r<=h-this.from+this.lat){this.p.playVideo();this.phase="play";this.t0=now;this.on=0}return}
   if(s!==1){this.on=0;this.smp=[];if(now-this.t0>2500&&r>-2)this.say=s===2||s===5||s===-1?"再生が止まっています。動画を1回タップしてください。":"読み込み中…";return}
   this.say="";if(!this.on)this.on=now;
-  if(now-this.on<500||now<this.hold)return;
+  if(this.p.getPlaybackRate&&this.p.getPlaybackRate()!==1)this.p.setPlaybackRate(1);
+  if(now-this.on<350)return;
   this.smp.push([now,c-now/1000]);this.smp=this.smp.filter(x=>now-x[0]<1200);
-  if(this.smp.length<8)return;
+  if(this.smp.length<12)return;
   const e=h-(st.target-st.adj)/1000-Math.max(...this.smp.map(x=>x[1])); // ＋なら動画が遅れている
   if(r>-.3||this.err==null)this.err=e;
-  if(r<1.2)return;
-  if(Math.abs(e)>2.5&&r>5){this.p.seekTo(Math.max(0,h-r+.4),true);this.on=0;this.smp=[];return}
-  if(Math.abs(e)>.06){const d=Math.min(Math.abs(e)/.25,r-.8);this.p.setPlaybackRate(e>0?1.25:.75);this.hold=now+d*1000+500;this.smp=[];setTimeout(()=>this.p.setPlaybackRate(1),d*1000)}}};
+  // 速度は変えない。出だしで大きくズレたときだけ位置を直し、あとは触らない
+  if(this.n===0&&Math.abs(e)<2)this.lat=Math.min(2.5,Math.max(0,this.lat+e));
+  if(this.n===1)this.sk=Math.min(1,Math.max(0,this.sk+e));
+  const lim=[.15,.3][this.n]||.7;
+  if(Math.abs(e)>lim&&r>3&&this.n<5){this.n++;this.p.seekTo(Math.max(0,h-r+this.sk),true);this.on=0;this.smp=[]}
+  else if(this.n<2)this.n=2}};
 setInterval(()=>Y.tick(),60);
 function buttons(){if(st.armed)return;const md=modeOf(cur()),ok=md==="yt"?Y.primed:!!md;$("go").disabled=$("test").disabled=!ok;$("go").textContent=ok?"セットする":md==="yt"?(Y.bad?"この動画は使えません":"先に動画の▶を押す"):"先に曲を入れる"}
 $("ytr").onclick=()=>{Y.id=null;Y.load(ytOf(cur()));buttons()};
