@@ -179,12 +179,12 @@ ul.tips{padding-left:1.2em}.tips li{margin:6px 0}
       <p class="note" id="tnote"></p>
       <canvas id="wave" role="img" aria-label="曲の波形。タップした位置が0時に来ます"></canvas>
       <div class="row nudge"><button type="button" data-h="-1">−1秒</button><button type="button" data-h="-.05">−0.05</button><input id="hit" type="text" enterkeyhint="done" autocomplete="off" aria-label="0時に来る位置（分:秒）"><button type="button" data-h=".05">＋0.05</button><button type="button" data-h="1">＋1秒</button></div>
-      <div class="row"><button type="button" id="pre">ここを試聴</button><button type="button" id="reset">元に戻す</button></div>
+      <div class="row"><button type="button" id="pre">ここを試聴</button><button type="button" id="reset">元に戻す</button><button type="button" id="del" hidden>このmp3を外す</button></div>
       <div class="row" id="nowr" hidden><button type="button" id="nowh">いま鳴っている所を0時にする</button></div>
     </section>
 
     <h2>mp3で流す</h2>
-    <p class="note">広告が出ず、いちばん正確です。mp3を入れた曲は、動画ではなくmp3で流れます。</p>
+    <p class="note">広告が出ず、いちばん正確です。入れたmp3は「自分のmp3」に1曲ずつ並びます。リストにある曲と同じ音源なら、その曲がmp3で流れるようになります。</p>
     <label class="load"><input id="files" type="file" accept="audio/*,.mp3,.m4a,.wav" multiple hidden>自分のmp3を入れる<small>まとめて選べます。端末の中だけで使い、どこにも送信しません。</small></label>
     <p id="msg" role="status"></p>
 
@@ -213,18 +213,18 @@ const SONGS=[
  {id:"m83",t:"Midnight City",by:"M83（公式MV版）",m:"ビートが戻って爆上がり",hit:162.43,len:243.3,re:/midnight[\s_-]*city/i,yt:"dX3k_QDnzHE"},
  {id:"ticking",t:"TICKING（Sped Up版）",by:"TIN",m:"ドロップ",hit:49.01,len:229.4,re:/^(?!.*(bass|boost)).*ticking/i,yt:"I3iIlc8lfYs"},
  {id:"tickbb",t:"TICKING（Bass Boosted）",by:"TIN",m:"重低音ドロップ",hit:51.27,len:240,re:/ticking/i,yt:"ZQlQklqfegs",guess:true},
- {id:"hopes",t:"夢と希望",by:"Toby Fox",m:"イントロ明けで一気に走り出す",hit:22.46,re:/^(?!.*field).*(hopes[\s_-]*(and|&)[\s_-]*dreams|夢と希望)/i,yt:"rB9NtfWenTs",guess:true,g:"依頼曲"},
- {id:"lucky",t:"Lucky Girl Syndrome",by:"ILLIT",m:"サビで年が明ける",hit:35.41,yh:38.8,re:/lucky[\s_-]*girl/i,yt:"UCmgGZbfjmk",g:"依頼曲"},
- {id:"portals",t:"Portals",by:"Alan Silvestri",m:"「アッセンブル」の瞬間（アベンジャーズ／エンドゲーム）",hit:120,re:/portals/i,yt:"F_mhWxOjxp4",guess:true,g:"依頼曲"},
+ {id:"hopes",t:"夢と希望",by:"Toby Fox",m:"イントロ明けで一気に走り出す",hit:22.46,len:181,re:/^(?!.*field).*(hopes[\s_-]*(and|&)[\s_-]*dreams|夢と希望)/i,yt:"rB9NtfWenTs",guess:true,g:"依頼曲"},
+ {id:"lucky",t:"Lucky Girl Syndrome",by:"ILLIT",m:"サビで年が明ける",hit:35.41,len:140,yh:38.8,re:/lucky[\s_-]*girl/i,yt:"UCmgGZbfjmk",g:"依頼曲"},
+ {id:"portals",t:"Portals",by:"Alan Silvestri",m:"「アッセンブル」の瞬間（アベンジャーズ／エンドゲーム）",hit:120,len:197,re:/portals/i,yt:"F_mhWxOjxp4",guess:true,g:"依頼曲"},
  {id:"bonnou",t:"BONNOU KING",by:"YJMukbang",m:"決めフレーズで年が明ける",hit:176,re:/bonnou|煩悩/i,yt:"UlPdZPQtTc0",guess:true,g:"依頼曲"},
  {id:"inmu",t:"INMU KING（修正版）",by:"YAJU-MC",m:"ラスサビで年が明ける",hit:191,re:/inmu/i,yt:"RkcI7ase0H0",guess:true,g:"依頼曲"},
  {id:"inmu1",t:"INMU KING（1番サビ）",by:"YAJU-MC",m:"直前でも間に合う、1番のサビで年が明ける",hit:57,yt:"RkcI7ase0H0",g:"依頼曲"},
- {id:"own",t:"ほかの曲",m:"好きな動画やmp3で、位置も自分で決める",hit:30,g:"自分で選ぶ"}
+ {id:"own",t:"ほかの動画",m:"好きなYouTube動画で、位置も自分で決める",hit:30,g:"自分で選ぶ"}
 ];
 const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem("tk_"+k));return v??d}catch{return d}};
 const put=(k,v)=>{try{localStorage.setItem("tk_"+k,JSON.stringify(v))}catch{}};
 const st={sel:get("sel","count"),hits:get("hits",{}),urls:get("urls",{}),adj:get("adj",0),files:{},buf:{},armed:false,test:false,target:0,done:false};
-if(!SONGS.some(s=>s.id===st.sel))st.sel="count";
+const want=st.sel;if(!SONGS.some(s=>s.id===st.sel))st.sel="count";
 const cur=()=>SONGS.find(s=>s.id===st.sel), ytOf=s=>st.urls[s.id]||s.yt;
 const modeOf=s=>s.id==="count"?"count":st.files[s.id]?"mp3":ytOf(s)?"yt":null;
 const hk=s=>s.id+(modeOf(s)==="yt"?"@"+ytOf(s):""),hitOf=s=>st.hits[hk(s)]??(modeOf(s)==="yt"&&ytOf(s)===s.yt&&s.yh||s.hit); // yh: 動画版だけ頭に別の場面があるとき
@@ -237,7 +237,17 @@ const startOf=s=>Math.round((nextNY()-hitOf(s)*1000)/1000)*1000;
 /* ---- mp3を端末に保存 ---- */
 const db=new Promise(r=>{try{const q=indexedDB.open("toshikoshi",1);q.onupgradeneeded=()=>q.result.createObjectStore("f");q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
 const save=async(id,f)=>{const d=await db;if(!d)return;try{const b=await f.arrayBuffer();d.transaction("f","readwrite").objectStore("f").put({b,name:f.name,type:f.type},id)}catch{}};
-const restore=async()=>{const d=await db;if(!d)return;await new Promise(r=>{const q=d.transaction("f").objectStore("f").openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return r();if(!st.files[c.key])st.files[c.key]=new File([c.value.b],c.value.name,{type:c.value.type});c.continue()};q.onerror=()=>r()})};
+const drop=async id=>{const d=await db;if(d)try{d.transaction("f","readwrite").objectStore("f").delete(id)}catch{}};
+const isMine=s=>s.id.startsWith("my:"),bare=n=>n.replace(/\.[^.]+$/,"");
+// 入れたmp3は、1つずつ独立した項目にする（ほかの曲には上書きしない）
+function mine(f){const id="my:"+f.name;if(!SONGS.some(s=>s.id===id))SONGS.splice(SONGS.findIndex(s=>s.id==="own"),0,{id,t:bare(f.name),m:"位置は自分で決める",hit:30,g:"自分のmp3"});st.files[id]=f;delete st.buf[id];return SONGS.find(s=>s.id===id)}
+const restore=async()=>{const d=await db;if(!d)return;const old=[];
+ await new Promise(r=>{const q=d.transaction("f").objectStore("f").openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return r();const f=new File([c.value.b],c.value.name,{type:c.value.type}),k=c.key,s=SONGS.find(x=>x.id===k);
+  if(k.startsWith("my:")){if(!st.files[k])mine(f)}else if(s&&s.len&&s.re&&s.re.test(f.name)){if(!st.files[k])st.files[k]=f}else old.push([k,f,s]);c.continue()};q.onerror=()=>r()});
+ for(const[k,f,s]of old){ // 前の版で別の曲に上書きされていたmp3を、独立した項目へ移す
+  const n=mine(f),h=st.hits[k]??(s&&s.re&&s.re.test(f.name)?s.hit:null);if(h!=null&&st.hits[n.id]==null)st.hits[n.id]=h;delete st.hits[k];await save(n.id,f);await drop(k)}
+ if(old.length)put("hits",st.hits);
+ if(st.sel==="count"&&want.startsWith("my:")&&st.files[want])st.sel=want};
 
 /* ---- 音 ---- */
 let ctx,out,an,node=null,plan=0,preN=null;
@@ -252,10 +262,11 @@ function countBuf(){ // カウント音とゴーン（合成）
  for(let s=0;s<10;s++){const f=s>=7?1320:880;for(let i=0;i<r*.14;i++)d[s*r+i]+=.4*Math.sin(2*Math.PI*f*i/r)*Math.exp(-i/r*34)}
  [[110,.42,.7],[220.6,.26,.9],[277,.2,1.1],[329.6,.2,1.2],[440,.16,1.5],[659,.1,2]].forEach(([f,a,k])=>{for(let i=0;i<r*6;i++){const t=i/r;d[10*r+i]+=a*Math.sin(2*Math.PI*f*t)*Math.exp(-t*k)*Math.min(1,t*300)}});
  return b}
+const dec=async f=>{const a=await f.arrayBuffer();return new Promise((y,n)=>{const p=ctx.decodeAudioData(a,y,n);if(p&&p.catch)p.catch(n)})};
 async function bufOf(s){
  audio();if(st.buf[s.id])return st.buf[s.id];
  let b;if(s.id==="count")b=countBuf();
- else{const f=st.files[s.id];if(!f)return null;const a=await f.arrayBuffer();b=await new Promise((y,n)=>{const p=ctx.decodeAudioData(a,y,n);if(p&&p.catch)p.catch(n)});
+ else{const f=st.files[s.id];if(!f)return null;b=await dec(f);
   for(const k of Object.keys(st.buf))if(k!=="count")delete st.buf[k]}
  return st.buf[s.id]=b}
 const kill=()=>{if(node){node.onended=null;try{node.stop()}catch{}node=null}};
@@ -327,14 +338,14 @@ function list(){
   const li=document.createElement("li"),l=document.createElement("label"),i=document.createElement("input");
   i.type="radio";i.name="song";i.checked=s.id===st.sel;i.onchange=()=>{st.sel=s.id;put("sel",s.id);stopPre();update();FX.pick();const t=modeOf(s)==="yt"?$("yt"):modeOf(s)?null:$("url");if(t)t.scrollIntoView({block:"center",behavior:calm?"auto":"smooth"})};
   const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};
-  const f=st.files[s.id],md=modeOf(s);
-  l.append(i,mk("strong","",s.id==="own"&&f?f.name.replace(/\.[^.]+$/,""):s.t),mk("time","",s.id==="own"&&!md?"":hms(startOf(s))),mk("span","m",(s.by?s.by+"／":"")+s.m),mk("span","s"+(md?" ok":""),{count:"そのまま使える",mp3:"mp3で再生",yt:"動画で再生"}[md]||"URLかmp3が必要"));
+  const md=modeOf(s);
+  l.append(i,mk("strong","",s.t),mk("time","",s.id==="own"&&!md?"":hms(startOf(s))),mk("span","m",(s.by?s.by+"／":"")+s.m),mk("span","s"+(md?" ok":""),{count:"そのまま使える",mp3:"mp3で再生",yt:"動画で再生"}[md]||(s.id==="own"?"URLが必要":"URLかmp3が必要")));
   li.append(l);$("songs").append(li)}
 }
 let up=0;
 async function update(){
  const s=cur(),mine=++up,md=modeOf(s);list();
- $("tune").hidden=md!=="mp3"&&md!=="yt";$("wave").hidden=md!=="mp3";$("nowr").hidden=md!=="yt";
+ $("tune").hidden=md!=="mp3"&&md!=="yt";$("wave").hidden=md!=="mp3";$("nowr").hidden=md!=="yt";$("del").hidden=md!=="mp3";
  $("url").hidden=s.id==="count"||md==="mp3";
  $("urlh").textContent=md==="yt"?"別の動画を使う":"YouTubeのURLを入れる";
  $("urln").textContent=s.id==="ticking"?"長さが3:49のSped Up版を使うと、位置がそのまま合います。":s.id==="pigstep"?"長さが2:29〜2:30のStereo Mix版を使うと、位置がそのまま合います。":"動画によって曲の始まりが違うので、下の「0時に来る位置」で合わせてください。";
@@ -368,10 +379,19 @@ $("reset").onclick=()=>{delete st.hits[hk(cur())];put("hits",st.hits);update()};
 $("pre").onclick=async()=>{if(modeOf(cur())==="yt")return Y.preview(hitOf(cur()));const b=await bufOf(cur());if(!b)return;stopPre();const o=Math.max(0,hitOf(cur())-3);preN=play(b,0,o);const n=preN;setTimeout(()=>{if(preN===n)stopPre()},7000)};
 
 $("files").onchange=async e=>{
- const fs=[...e.target.files];e.target.value="";if(!fs.length)return;const got=[];let last;
- for(const f of fs){let s=SONGS.find(x=>x.re&&x.re.test(f.name));if(!s){s=cur().id!=="count"&&fs.length===1&&!st.files[st.sel]?cur():SONGS.at(-1)}
-  st.files[s.id]=f;delete st.buf[s.id];if(s.id==="own"){delete st.hits.own;put("hits",st.hits)}save(s.id,f);got.push(s.id==="own"?f.name:s.t);last=s}
- st.sel=last.id;put("sel",st.sel);$("msg").className="";$("msg").textContent=got.join("、")+" を入れました";update()};
+ const fs=[...e.target.files];e.target.value="";if(!fs.length)return;audio();const got=[],bad=[];let last;$("msg").className="";
+ for(const f of fs){$("msg").textContent=f.name+" を読み込んでいます…";let s=null,b;
+  try{b=await dec(f)}catch{bad.push(f.name);continue}
+  // リストの曲は、名前と長さの両方が合うときだけ差し替える
+  const k=SONGS.find(x=>x.re&&x.len&&x.re.test(f.name)&&Math.abs(b.duration-x.len)<=1.5);
+  if(k){s=k;st.files[s.id]=f;delete st.buf[s.id]}else{s=mine(f);if(b.duration<31&&st.hits[s.id]==null){st.hits[s.id]=Math.round(b.duration*50)/100;put("hits",st.hits)}}
+  b=null;save(s.id,f);got.push(s.t);last=s}
+ if(last){st.sel=last.id;put("sel",st.sel);FX.pick()}
+ $("msg").className=bad.length?"bad":"";$("msg").textContent=(got.length?got.join("、")+" を入れました。":"")+(bad.length?bad.join("、")+" は再生できない形式でした。":"");
+ await update();if(last)$("tune").scrollIntoView({block:"center",behavior:calm?"auto":"smooth"})};
+$("del").onclick=()=>{const s=cur();if(!st.files[s.id])return;stopPre();delete st.files[s.id];delete st.buf[s.id];drop(s.id);
+ if(isMine(s)){SONGS.splice(SONGS.indexOf(s),1);delete st.hits[s.id];put("hits",st.hits);st.sel="count";put("sel",st.sel)}
+ $("msg").className="";$("msg").textContent=s.t+" のmp3を外しました。";update()};
 
 /* ---- セット ---- */
 let lock=null;
@@ -382,7 +402,7 @@ async function arm(test){
  if(!v&&!test){const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.frequency.value=660;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.26)}
  st.armed=true;st.test=test;st.done=false;st.target=test?Date.now()+30000:nextNY();
  document.body.classList.add("armed");$("test").hidden=true;$("go").textContent=test?"テストをやめる":"セットをやめる";$("go").disabled=false;
- $("nowT").textContent=s.id==="own"?st.files.own.name.replace(/\.[^.]+$/,""):s.t;scrollTo(0,0);FX.end();wake();v?Y.arm():sync();land(false)}
+ $("nowT").textContent=s.t;scrollTo(0,0);FX.end();wake();v?Y.arm():sync();land(false)}
 function disarm(){st.armed=false;kill();Y.disarm();document.body.classList.remove("armed");$("test").hidden=false;try{lock&&lock.release()}catch{}lock=null;st.done=false;land(false);FX.end();update()}
 $("go").onclick=()=>st.armed?disarm():arm(false);
 $("test").onclick=()=>arm(true);
