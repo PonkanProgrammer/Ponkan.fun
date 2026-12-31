@@ -63,7 +63,7 @@ h2{font-family:var(--display);font-weight:400;font-size:1.2rem;margin:34px 0 10p
 .songs .s{grid-column:3;font-size:.8rem;text-align:right;color:var(--mute)}.songs .ok{color:var(--leaf);font-weight:700}
 
 #yt{margin-top:22px;scroll-margin:20px}.vid{aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}.vid iframe,.vid>div{width:100%;height:100%;border:0;display:block}
-#ytn{margin-top:10px;font-weight:700;text-align:center}#ytn.ok{color:var(--leaf)}#ytn.bad{color:#ffb0a0}
+#ytn{margin-top:10px;font-weight:700;text-align:center}#ytr{display:block;margin:10px auto 0}#ytn.ok{color:var(--leaf)}#ytn.bad{color:#ffb0a0}
 #urlf input{flex:1 1 200px;min-width:0;min-height:44px;border-radius:999px;border:2px solid var(--line);background:rgba(0,0,0,.32);padding:9px 16px;font-size:16px}
 .armed #ytn{display:none}.ghost:disabled{color:var(--mute);opacity:.6;cursor:not-allowed}
 .armed.video .stage{height:min(34svh,330px)}.armed.video #mochi{width:min(42vw,190px)}
@@ -119,7 +119,7 @@ ul.tips{padding-left:1.2em}.tips li{margin:6px 0}
     <ul class="songs" id="songs" role="radiogroup" aria-labelledby="sh"></ul>
   </div>
 
-  <section id="yt" hidden><div class="vid"><div id="ytp"></div></div><p id="ytn" role="status"></p></section>
+  <section id="yt" hidden><div class="vid"><div id="ytp"></div></div><p id="ytn" role="status"></p><button class="ghost" id="ytr" type="button" hidden>もう一度読み込む</button></section>
 
   <div class="pick">
     <section id="url" hidden><h2 id="urlh"></h2><p class="note" id="urln"></p>
@@ -216,11 +216,11 @@ function sync(){ // 0時から逆算した開始時刻に、ずっと合わせ�
 const Y={p:null,id:null,ok:false,primed:false,phase:"",smp:[],lat:.3,err:null,say:"",hold:0,cut:0,
  note(t,c){$("ytn").textContent=t;$("ytn").className=c||""},
  load(id){
-  if(this.id===id)return;this.id=id;this.primed=false;this.bad=false;this.note("動画を読み込み中…");
+  if(this.id===id)return;this.id=id;this.primed=false;this.bad=false;$("ytr").hidden=true;this.note("動画を読み込み中…");
   if(this.p){if(this.ok){this.p.setPlaybackRate(1);this.p.cueVideoById(id);this.ask()}return}
   this.p={};const make=()=>{this.p=new YT.Player("ytp",{videoId:id,width:"100%",height:"100%",playerVars:{playsinline:1,rel:0,origin:location.origin},events:{
     onReady:()=>{this.ok=true;if(this.id!==id)this.p.cueVideoById(this.id);this.ask()},
-    onError:e=>{this.bad=true;this.primed=false;this.note(e.data===101||e.data===150?"この動画は埋め込みが禁止されています。別の動画のURLかmp3を使ってください。":"この動画は再生できません（"+e.data+"）。別の動画のURLかmp3を使ってください。","bad");buttons()}}})};
+    onError:e=>{this.bad=true;this.primed=false;this.note("ここでは再生できませんでした。もう一度読み込むか、別の動画のURLかmp3を使ってください。（"+e.data+"）","bad");$("ytr").hidden=false;buttons()}}})};
   if(window.YT&&YT.Player)make();else{window.onYouTubeIframeAPIReady=make;const c=document.createElement("script");c.src="https://www.youtube.com/iframe_api";c.onerror=()=>this.note("YouTubeを読み込めませんでした。通信を確認してください。","bad");document.head.append(c)}},
  ask(){this.note("動画の▶を1回押してください。広告が出たら、ここで終わらせておきます。");buttons()},
  stop(){if(this.ok)try{this.p.pauseVideo()}catch{}},
@@ -247,6 +247,7 @@ const Y={p:null,id:null,ok:false,primed:false,phase:"",smp:[],lat:.3,err:null,sa
   if(Math.abs(e)>.06){const d=Math.min(Math.abs(e)/.25,r-.8);this.p.setPlaybackRate(e>0?1.25:.75);this.hold=now+d*1000+500;this.smp=[];setTimeout(()=>this.p.setPlaybackRate(1),d*1000)}}};
 setInterval(()=>Y.tick(),60);
 function buttons(){if(st.armed)return;const md=modeOf(cur()),ok=md==="yt"?Y.primed:!!md;$("go").disabled=$("test").disabled=!ok;$("go").textContent=ok?"セットする":md==="yt"?(Y.bad?"この動画は使えません":"先に動画の▶を押す"):"先に曲を入れる"}
+$("ytr").onclick=()=>{Y.id=null;Y.load(ytOf(cur()));buttons()};
 $("urlf").onsubmit=e=>{e.preventDefault();const m=$("urli").value.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);if(!m){$("urln").textContent="YouTubeのURLを貼ってください。";return}
  st.urls[st.sel]=m[1];put("urls",st.urls);$("urli").value="";update();$("yt").scrollIntoView({block:"center"})};
 
