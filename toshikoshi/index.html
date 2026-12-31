@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>年越しジャスト再生 | ponkan.fun</title>
+<meta name="description" content="曲を選んでセットするだけ。いちばん熱いところが0時ちょうどに来るように、自動で再生します。">
+<meta name="theme-color" content="#090714">
+<meta property="og:type" content="website">
+<meta property="og:title" content="年越しジャスト再生">
+<meta property="og:description" content="曲のいちばん熱いところで、年を越せます。">
+<meta property="og:url" content="https://ponkan.fun/toshikoshi/">
+<meta property="og:image" content="https://ponkan.fun/toshikoshi/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍊</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#090714;--sky2:#1c1440;--peel:#FF8A00;--pith:#FFF3DC;--leaf:#7FC25B;--mute:#b9aecb;--line:rgba(255,243,220,.18);
+ --display:"Dela Gothic One","Hiragino Sans","Yu Gothic",sans-serif;--body:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{background:var(--sky);-webkit-text-size-adjust:100%}
+body{font-family:var(--body);font-weight:500;color:var(--pith);line-height:1.65;min-height:100svh;background:linear-gradient(var(--sky) 0,var(--sky2) 62svh,var(--sky) 130svh) no-repeat var(--sky);overflow-x:hidden}
+#stars{position:absolute;inset:0;width:100%;height:100svh;pointer-events:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+a{color:var(--pith)}
+:focus-visible{outline:3px solid var(--pith);outline-offset:3px}
+.wrap{position:relative;max-width:560px;margin:0 auto;padding:0 20px calc(130px + env(safe-area-inset-bottom))}
+.home{display:inline-block;padding:14px 0;font-weight:700;text-decoration:none}
+
+.stage{position:relative;height:min(50svh,440px);display:flex;align-items:flex-end;justify-content:center}
+.stage svg{overflow:visible;display:block}
+#mochi{width:min(58vw,250px);transform-origin:50% 100%}
+#ponkan{position:absolute;left:50%;top:0;width:min(21vw,90px);margin-left:calc(min(21vw,90px)/-2);will-change:transform}
+#burst{position:absolute;left:50%;bottom:0;width:0;height:0}
+#burst i{position:absolute;width:26px;height:15px;margin:-7px;border-radius:0 0 26px 26px;background:var(--peel);border-top:3px solid var(--pith);opacity:0}
+
+.count{text-align:center;padding-top:14px}
+#clock{font-family:var(--display);font-size:clamp(2.7rem,14.4vw,6rem);line-height:1.1;font-variant-numeric:tabular-nums;display:flex;justify-content:center}
+#clock b{font-weight:400;display:inline-block;width:.9em;text-align:center}#clock b.c{width:.4em}
+#clock.word b{width:auto}
+#sub{color:var(--mute);min-height:1.7em}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(1.55rem,7.4vw,2.3rem);line-height:1.35;margin:38px 0 8px;text-wrap:balance}
+h2{font-family:var(--display);font-weight:400;font-size:1.2rem;margin:34px 0 10px}
+.lead{max-width:34em}
+
+.load{display:block;width:100%;margin-top:20px;padding:16px;border:2px dashed var(--peel);border-radius:14px;background:none;font-weight:700;text-align:center;cursor:pointer}
+.load:hover{background:rgba(255,138,0,.12)}
+.load small,.note{display:block;font-weight:500;color:var(--mute);font-size:.86rem}
+#msg{min-height:1.6em;margin-top:8px;color:var(--leaf);font-weight:700;font-size:.92rem}#msg.bad{color:#ffb0a0}
+
+.songs{list-style:none;padding:0;border-top:1px solid var(--line)}
+.songs li{border-bottom:1px solid var(--line)}
+.songs label{display:grid;grid-template-columns:26px 1fr auto;gap:0 12px;align-items:center;padding:13px 0;cursor:pointer}
+.songs input{appearance:none;-webkit-appearance:none;width:26px;height:26px;border:2px solid var(--mute);border-radius:50%;grid-row:1/3}
+.songs input:checked{border-color:var(--peel);background:radial-gradient(circle,var(--peel) 48%,transparent 52%)}
+.songs strong{font-size:1.06rem;line-height:1.35}
+.songs .m{grid-column:2;color:var(--mute);font-size:.86rem;line-height:1.4}
+.songs time{font-family:var(--display);font-size:1.02rem;font-variant-numeric:tabular-nums;text-align:right}
+.songs .s{grid-column:3;font-size:.8rem;text-align:right;color:var(--mute)}.songs .ok{color:var(--leaf);font-weight:700}
+
+.tune canvas{display:block;width:100%;height:92px;margin-top:8px;border-radius:10px;background:rgba(0,0,0,.32);touch-action:pan-y;cursor:crosshair}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.row button,.ghost{background:none;border:2px solid var(--line);border-radius:999px;padding:9px 15px;font-weight:700;min-height:44px}
+.row button:hover,.ghost:hover{border-color:var(--pith)}
+.row output{font-family:var(--display);min-width:4.6em;text-align:center;font-size:1.05rem}
+.nudge{flex-wrap:nowrap;justify-content:space-between;gap:5px}.nudge button{padding:9px 10px;white-space:nowrap;font-size:.92rem}
+ul.tips{padding-left:1.2em}.tips li{margin:6px 0}
+
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--sky) 30%)}
+.bar div{max-width:520px;margin:0 auto;display:flex;gap:10px}
+.go{flex:1;border:0;border-radius:999px;background:var(--peel);color:#1a0d00;font-family:var(--display);font-size:1.16rem;min-height:58px;padding:0 18px}
+.go:hover{background:#ff9d28}.go:disabled{background:#4a4158;color:#b9aecb;cursor:not-allowed}
+.bar .ghost{background:var(--sky);min-height:58px;white-space:nowrap}
+.armed .pick{display:none}
+.armed .go,.armed .go:hover{background:var(--sky);color:var(--pith);border:2px solid var(--line);font-family:var(--body);font-weight:700;font-size:1rem}
+.armed .stage{height:min(48svh,560px)}
+.armed .wrap{padding-bottom:120px}
+#now{display:none;text-align:center;margin-top:12px}.armed #now{display:block}
+#now strong{display:block;font-size:1.2rem}
+@media (prefers-reduced-motion:reduce){#burst{display:none}}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<main class="wrap">
+  <a class="home" href="/">ponkan.fun</a>
+  <div class="stage" aria-hidden="true">
+    <svg id="mochi" viewBox="0 0 250 190">
+      <path d="M22 142h206l-10 20H32z" fill="#e8b878"/><path d="M50 162h150v28H50z" fill="#c98f4e"/><circle cx="125" cy="177" r="8" fill="#7a4e22"/>
+      <path d="M12 134h226v10H12z" fill="#f6cf97"/>
+      <path d="M35 134c-22-34 14-62 90-62s112 28 90 62z" fill="#fff8ea"/><path d="M35 134c-7-11-8-22-3-31 8 20 38 25 93 25s85-5 93-25c5 9 4 20-3 31z" fill="#e9dcc6"/>
+      <path d="M66 84c-16-28 12-48 59-48s75 20 59 48c-10 8-108 8-118 0z" fill="#fffdf6"/><path d="M66 84c-5-9-6-17-3-24 8 15 28 18 62 18s54-3 62-18c3 7 2 15-3 24-10 8-108 8-118 0z" fill="#f0e5d1"/>
+    </svg>
+    <svg id="ponkan" viewBox="0 0 100 100">
+      <path d="M50 22c22-4 46 12 46 38 0 24-20 38-46 38S4 84 4 60c0-26 24-42 46-38z" fill="#FF8A00"/><path d="M37 26c3-8 6-11 13-11s10 3 13 11c-8 5-18 5-26 0z" fill="#ff9d28"/>
+      <path d="M96 60c0 24-20 38-46 38S4 84 4 60c0-4 .6-8 1.700-11C10 74 28 86 50 86s40-12 44.300-37c1.100 3 1.700 7 1.700 11z" fill="#e06f00"/>
+      <path d="M50 17c0-6 1-9 4-13" stroke="#24401C" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M53 11c8-12 24-12 32-5-7 11-22 14-32 5z" fill="#7FC25B"/>
+      <g fill="#c95f00" opacity=".55"><circle cx="28" cy="52" r="2"/><circle cx="42" cy="66" r="2"/><circle cx="64" cy="50" r="2"/><circle cx="74" cy="68" r="2"/><circle cx="54" cy="80" r="2"/><circle cx="24" cy="72" r="2"/></g>
+    </svg>
+    <div id="burst"></div>
+  </div>
+  <div class="count"><div id="clock" role="timer" aria-label="年越しまでの残り時間"></div><p id="sub"></p>
+    <div id="now"><strong id="nowT"></strong><span id="nowS"></span></div></div>
+
+  <div class="pick">
+    <h1>曲のいちばん熱いところで、年を越す</h1>
+    <p class="lead">曲を選んでセットすると、サビやドロップが0時ちょうどに来るように自動で再生します。</p>
+
+    <label class="load"><input id="files" type="file" accept="audio/*,.mp3,.m4a,.wav" multiple hidden>自分のmp3を入れる<small>まとめて選べます。端末の中だけで使い、どこにも送信しません。</small></label>
+    <p id="msg" role="status"></p>
+
+    <h2 id="sh">曲</h2>
+    <ul class="songs" id="songs" role="radiogroup" aria-labelledby="sh"></ul>
+
+    <section class="tune" id="tune" hidden>
+      <h2>0時に来る位置</h2>
+      <p class="note" id="tnote"></p>
+      <canvas id="wave" role="img" aria-label="曲の波形。タップした位置が0時に来ます"></canvas>
+      <div class="row nudge"><button type="button" data-h="-1">−1秒</button><button type="button" data-h="-.05">−0.05</button><output id="hit"></output><button type="button" data-h=".05">＋0.05</button><button type="button" data-h="1">＋1秒</button></div>
+      <div class="row"><button type="button" id="pre">ここを試聴</button><button type="button" id="reset">元に戻す</button></div>
+    </section>
+
+    <section id="noMp3" hidden><h2>mp3がない人は</h2><p id="manual"></p></section>
+
+    <h2>音のズレ</h2>
+    <p class="note">Bluetoothのスピーカーやイヤホンで音が遅れるときは、早めてください。</p>
+    <div class="row"><button type="button" data-a="-50">遅く</button><output id="adj"></output><button type="button" data-a="50">早く</button></div>
+
+    <h2>本番までに</h2>
+    <ul class="tips"><li>先に「30秒テスト」で音量とタイミングを確かめる</li><li>セットしたら、画面をつけたままこのページを開いておく</li><li>iPhoneは消音モードを切って、スマホの時計は自動設定にする</li></ul>
+  </div>
+</main>
+<div class="bar"><div><button class="ghost" id="test" type="button">30秒テスト</button><button class="go" id="go" type="button">セットする</button></div></div>
+
+<script>
+(()=>{"use strict";
+const $=i=>document.getElementById(i);
+const SONGS=[
+ {id:"count",t:"カウント音だけ",m:"mp3なしで使えます",hit:10,len:16},
+ {id:"pigstep",t:"Pigstep",by:"Lena Raine",m:"ビートが落ちる",hit:23.30,len:149.7,re:/pig\s*_*step/i},
+ {id:"seek",t:"Here I Come",by:"LSPLASH",m:"追いかけっこが始まる",hit:7.12,len:112,re:/here[\s_-]*i[\s_-]*come/i,yt:"wd4rgoxdBXA"},
+ {id:"mega",t:"MEGALOVANIA",by:"Toby Fox",m:"一気に激しくなる",hit:16,len:156,re:/megalovania/i},
+ {id:"petty",t:"Love Is a Long Road",by:"Tom Petty",m:"バンドがドン！と入る",hit:16.60,len:247,re:/long[\s_-]*road/i,yt:"xAgUYyosqVM"},
+ {id:"vivant",t:"VIVANT メインテーマ",by:"千住明",m:"最後のジャーン！",hit:263.75,len:275.5,re:/vivant/i,yt:"MuGFcUggtDs"},
+ {id:"m83",t:"Midnight City",by:"M83（公式MV版）",m:"ビートが戻って爆上がり",hit:162.43,len:243.3,re:/midnight[\s_-]*city/i,yt:"dX3k_QDnzHE"},
+ {id:"ticking",t:"TICKING（Sped Up版）",m:"ドロップ",hit:49.01,len:229.4,re:/ticking/i},
+ {id:"own",t:"ほかの曲",m:"好きなmp3で、位置も自分で決める",hit:30}
+];
+const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem("tk_"+k));return v??d}catch{return d}};
+const put=(k,v)=>{try{localStorage.setItem("tk_"+k,JSON.stringify(v))}catch{}};
+const st={sel:get("sel","count"),hits:get("hits",{}),adj:get("adj",0),files:{},buf:{},armed:false,test:false,target:0,done:false};
+if(!SONGS.some(s=>s.id===st.sel))st.sel="count";
+const cur=()=>SONGS.find(s=>s.id===st.sel), hitOf=s=>st.hits[s.id]??s.hit;
+const nextNY=()=>new Date(new Date().getFullYear()+1,0,1).getTime();
+const pad=n=>String(n).padStart(2,"0");
+const hms=ms=>{const d=new Date(ms);return pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())};
+const pos=s=>Math.floor(s/60)+":"+(s%60).toFixed(2).padStart(5,"0");
+const startOf=s=>Math.round((nextNY()-hitOf(s)*1000)/1000)*1000;
+
+/* ---- mp3を端末に保存 ---- */
+const db=new Promise(r=>{try{const q=indexedDB.open("toshikoshi",1);q.onupgradeneeded=()=>q.result.createObjectStore("f");q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
+const save=async(id,f)=>{const d=await db;if(!d)return;try{const b=await f.arrayBuffer();d.transaction("f","readwrite").objectStore("f").put({b,name:f.name,type:f.type},id)}catch{}};
+const restore=async()=>{const d=await db;if(!d)return;await new Promise(r=>{const q=d.transaction("f").objectStore("f").openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return r();if(!st.files[c.key])st.files[c.key]=new File([c.value.b],c.value.name,{type:c.value.type});c.continue()};q.onerror=()=>r()})};
+
+/* ---- 音 ---- */
+let ctx,out,node=null,plan=0,preN=null;
+function audio(){
+ if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.connect(ctx.destination);
+  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}
+  const k=ctx.createBufferSource();k.buffer=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);k.loop=true;k.connect(ctx.destination);k.start()}
+ if(ctx.state!=="running")ctx.resume().catch(()=>{});
+ return ctx}
+function countBuf(){ // カウント音とゴーン（合成）
+ const r=ctx.sampleRate,b=ctx.createBuffer(1,r*16,r),d=b.getChannelData(0);
+ for(let s=0;s<10;s++){const f=s>=7?1320:880;for(let i=0;i<r*.14;i++)d[s*r+i]+=.4*Math.sin(2*Math.PI*f*i/r)*Math.exp(-i/r*34)}
+ [[110,.42,.7],[220.6,.26,.9],[277,.2,1.1],[329.6,.2,1.2],[440,.16,1.5],[659,.1,2]].forEach(([f,a,k])=>{for(let i=0;i<r*6;i++){const t=i/r;d[10*r+i]+=a*Math.sin(2*Math.PI*f*t)*Math.exp(-t*k)*Math.min(1,t*300)}});
+ return b}
+async function bufOf(s){
+ audio();if(st.buf[s.id])return st.buf[s.id];
+ let b;if(s.id==="count")b=countBuf();
+ else{const f=st.files[s.id];if(!f)return null;const a=await f.arrayBuffer();b=await new Promise((y,n)=>{const p=ctx.decodeAudioData(a,y,n);if(p&&p.catch)p.catch(n)});
+  for(const k of Object.keys(st.buf))if(k!=="count")delete st.buf[k]}
+ return st.buf[s.id]=b}
+const kill=()=>{if(node){node.onended=null;try{node.stop()}catch{}node=null}};
+const stopPre=()=>{if(preN){try{preN.stop()}catch{}preN=null}};
+function play(b,when,off){const n=ctx.createBufferSource();n.buffer=b;n.connect(out);n.start(when,off);return n}
+function sync(){ // 0時から逆算した開始時刻に、ずっと合わせ続ける
+ if(!st.armed)return;const s=cur(),b=st.buf[s.id];if(!b)return;
+ if(ctx.state!=="running"){ctx.resume().catch(()=>{});return}
+ const lat=ctx.outputLatency||ctx.baseLatency||0,rem=(st.target-Date.now())/1000;
+ const ideal=ctx.currentTime+rem-hitOf(s)-lat-st.adj/1000,wait=ideal-ctx.currentTime;
+ if(wait>90||-wait>=b.duration-.05)return;
+ if(node){const started=plan<=ctx.currentTime,e=Math.abs(ideal-plan);if(e<(started?.15:.03)||(!started&&plan-ctx.currentTime<.15))return;kill()}
+ plan=ideal;node=wait>=0?play(b,ideal,0):play(b,0,-wait);window.__tk={plan,hit:hitOf(s),wait}}
+
+/* ---- 曲リスト ---- */
+function list(){
+ $("songs").innerHTML="";
+ for(const s of SONGS){const li=document.createElement("li"),l=document.createElement("label"),i=document.createElement("input");
+  i.type="radio";i.name="song";i.checked=s.id===st.sel;i.onchange=()=>{st.sel=s.id;put("sel",s.id);stopPre();update()};
+  const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};
+  const f=st.files[s.id],ok=s.id==="count"||f;
+  l.append(i,mk("strong","",s.id==="own"&&f?f.name.replace(/\.[^.]+$/,""):s.t),mk("time","",s.id==="own"&&!f?"":hms(startOf(s))),mk("span","m",(s.by?s.by+"／":"")+s.m),mk("span","s"+(ok?" ok":""),ok?"準備OK":"mp3が必要"));
+  li.append(l);$("songs").append(li)}
+}
+let up=0;
+async function update(){
+ const s=cur(),mine=++up,has=s.id==="count"||!!st.files[s.id];list();
+ $("go").disabled=$("test").disabled=!has;$("go").textContent=has?"セットする":"先にmp3を入れる";
+ $("tune").hidden=!st.files[s.id];
+ $("noMp3").hidden=!(s.yt&&!st.files[s.id]);
+ if(s.yt){$("manual").textContent="";const a=document.createElement("a");a.href="https://www.youtube.com/watch?v="+s.yt;a.target="_blank";a.rel="noopener";a.textContent="YouTubeの動画";$("manual").append(a,"を "+hms(startOf(s))+" ちょうどに再生してください。広告が出ると遅れます。")}
+ $("adj").textContent=st.adj===0?"なし":Math.abs(st.adj)+"ms "+(st.adj>0?"早く":"遅く");
+ $("hit").textContent=pos(hitOf(s));
+ if(st.files[s.id]){
+  $("tnote").textContent="読み込み中…";let b;try{b=await bufOf(s)}catch{b=null}
+  if(mine!==up)return;
+  if(!b){$("tnote").textContent="このファイルは再生できませんでした。別のmp3を入れてください。";$("go").disabled=$("test").disabled=true;return}
+  const off=s.len&&Math.abs(b.duration-s.len)>1.5;
+  $("tnote").textContent=off?"想定の音源（"+pos(s.len).slice(0,-3)+"）と長さが違います（"+pos(b.duration).slice(0,-3)+"）。試聴して、位置を合わせてください。":"波形をタップしても決められます。";
+  wave(b,hitOf(s))}}
+function wave(b,h){
+ const c=$("wave"),w=c.clientWidth,H=c.clientHeight,q=Math.min(2,devicePixelRatio||1);c.width=w*q;c.height=H*q;const g=c.getContext("2d");g.scale(q,q);
+ const d=b.getChannelData(0),n=Math.floor(w/3),z=Math.floor(d.length/n),hx=h/b.duration*w;
+ for(let i=0;i<n;i++){let m=0;for(let j=0;j<z;j+=16){const v=Math.abs(d[i*z+j]);if(v>m)m=v}const y=Math.max(2,m*(H-14));g.fillStyle=i*3<hx?"rgba(255,243,220,.42)":"#FF8A00";g.fillRect(i*3,(H-y)/2,2,y)}
+ g.fillStyle="#FFF3DC";g.fillRect(hx-1,0,2,H)}
+function setHit(v){const s=cur(),b=st.buf[s.id];v=Math.max(0,Math.min(v,(b?b.duration:600)-.1));st.hits[s.id]=Math.round(v*100)/100;put("hits",st.hits);update()}
+$("wave").onclick=e=>{const b=st.buf[st.sel];if(b)setHit(e.offsetX/$("wave").clientWidth*b.duration)};
+document.querySelectorAll("[data-h]").forEach(x=>x.onclick=()=>setHit(hitOf(cur())+ +x.dataset.h));
+document.querySelectorAll("[data-a]").forEach(x=>x.onclick=()=>{st.adj=Math.max(-1000,Math.min(1000,st.adj+ +x.dataset.a));put("adj",st.adj);update()});
+$("reset").onclick=()=>{delete st.hits[st.sel];put("hits",st.hits);update()};
+$("pre").onclick=async()=>{const b=await bufOf(cur());if(!b)return;stopPre();const o=Math.max(0,hitOf(cur())-3);preN=play(b,0,o);const n=preN;setTimeout(()=>{if(preN===n)stopPre()},7000)};
+
+$("files").onchange=async e=>{
+ const fs=[...e.target.files];e.target.value="";if(!fs.length)return;const got=[];let last;
+ for(const f of fs){let s=SONGS.find(x=>x.re&&x.re.test(f.name));if(!s){s=cur().re&&fs.length===1&&!st.files[st.sel]?cur():SONGS.at(-1)}
+  st.files[s.id]=f;delete st.buf[s.id];if(s.id==="own"){delete st.hits.own;put("hits",st.hits)}save(s.id,f);got.push(s.id==="own"?f.name:s.t);last=s}
+ st.sel=last.id;put("sel",st.sel);$("msg").className="";$("msg").textContent=got.join("、")+" を入れました";update()};
+
+/* ---- セット ---- */
+let lock=null;
+const wake=async()=>{try{if(st.armed&&"wakeLock" in navigator&&document.visibilityState==="visible")lock=await navigator.wakeLock.request("screen")}catch{}};
+async function arm(test){
+ audio();stopPre();const s=cur();let b;try{b=await bufOf(s)}catch{}
+ if(!b){$("msg").className="bad";$("msg").textContent="曲を読み込めませんでした。mp3を入れ直してください。";$("msg").scrollIntoView({block:"center"});return}
+ const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.frequency.value=660;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ctx.destination);if(!test){o.start(t);o.stop(t+.26)}
+ st.armed=true;st.test=test;st.done=false;st.target=test?Date.now()+30000:nextNY();
+ document.body.classList.add("armed");$("test").hidden=true;$("go").textContent=test?"テストをやめる":"セットをやめる";$("go").disabled=false;
+ $("nowT").textContent=s.id==="own"?st.files.own.name.replace(/\.[^.]+$/,""):s.t;scrollTo(0,0);wake();sync();land(false)}
+function disarm(){st.armed=false;kill();document.body.classList.remove("armed");$("test").hidden=false;try{lock&&lock.release()}catch{}lock=null;st.done=false;land(false);update()}
+$("go").onclick=()=>st.armed?disarm():arm(false);
+$("test").onclick=()=>arm(true);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){wake();sync()}});
+setInterval(sync,200);
+
+/* ---- 画面 ---- */
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches,pk=$("ponkan"),mo=$("mochi");
+for(let i=0;i<18;i++)$("burst").append(document.createElement("i"));
+function land(yes){
+ mo.getAnimations().forEach(a=>a.cancel());if(!yes||calm)return;
+ mo.animate([{transform:"scale(1,1)"},{transform:"scale(1.14,.8)",offset:.18},{transform:"scale(.95,1.07)",offset:.45},{transform:"scale(1.02,.98)",offset:.7},{transform:"scale(1,1)"}],{duration:750,easing:"ease-out"});
+ $("burst").style.bottom=mo.clientHeight*.86+"px";
+ [...$("burst").children].forEach((e,i)=>{const a=i/18*6.283,r=130+(i%3)*55;e.animate([{transform:"rotate("+a+"rad) scale(.4)",opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r-40}px) rotate(${a+4}rad) scale(1.2)`,opacity:1,offset:.6},{transform:`translate(${Math.cos(a)*r*1.15}px,${Math.sin(a)*r+60}px) rotate(${a+6}rad) scale(1)`,opacity:0}],{duration:1700,easing:"cubic-bezier(.15,.7,.3,1)"})})}
+let shown="";
+function digits(x,word){if(shown===x)return;shown=x;const c=$("clock");c.className=word?"word":"";c.replaceChildren(...[...x].map(ch=>{const b=document.createElement("b");b.textContent=ch;if(ch===":")b.className="c";return b}))}
+function frame(){
+ const live=st.armed,t=live?st.target:nextNY(),ms=t-Date.now(),rem=Math.max(0,ms/1000);
+ if(live&&ms<=0&&!st.done){st.done=true;land(true)}
+ const year=st.test?"0:00":String(new Date(live?st.target:nextNY()).getFullYear());
+ if(live&&st.done){digits(year,true);$("sub").textContent=st.test?"テスト終了。0時はこのタイミングです。":"あけましておめでとう"}
+ else{const s=Math.ceil(rem),h=Math.floor(s/3600);digits(s<=10?String(s):h>=100?Math.ceil(h/24)+"日":h?h+":"+pad(Math.floor(s/60)%60)+":"+pad(s%60):Math.floor(s/60)+":"+pad(s%60),h>=100);$("sub").textContent=st.test&&live?"テスト中":new Date(t).getFullYear()+"年まで"}
+ if(live){const s=cur(),w=rem-hitOf(s);$("nowS").textContent=st.done?"":ctx&&ctx.state!=="running"?"音が止まっています。画面を一度タップしてください。":w>0?hms(st.target-hitOf(s)*1000)+" に再生が始まります":"再生中"}
+ // ぽんかんは残り時間に合わせて落ちてきて、0時に鏡餅へ乗る
+ const span=st.test&&live?30:43200,p=live&&st.done?1:1-Math.log1p(Math.min(rem,span))/Math.log1p(span);
+ const floor=pk.parentNode.clientHeight-mo.clientHeight*.82-pk.clientHeight*.93,sway=calm||p===1?0:Math.sin(Date.now()/1400)*6*(1-p);
+ pk.style.transform=`translate(${sway}px,${floor*p}px) rotate(${sway*1.4}deg)`;
+ requestAnimationFrame(frame)}
+document.addEventListener("click",()=>{if(st.armed&&ctx&&ctx.state!=="running")ctx.resume().then(sync)});
+function stars(){const c=$("stars"),w=c.clientWidth,h=c.clientHeight;c.width=w;c.height=h;const g=c.getContext("2d");let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<w*h/5200;i++){g.globalAlpha=.25+r()*.6;g.fillStyle=r()>.86?"#FFB45A":"#FFF3DC";g.beginPath();g.arc(r()*w,r()*h,.5+r()*1.2,0,7);g.fill()}}
+let lw=0;addEventListener("resize",()=>{if(innerWidth!==lw){lw=innerWidth;stars();const b=st.buf[st.sel];if(b&&!$("tune").hidden)wave(b,hitOf(cur()))}});lw=innerWidth;stars();
+restore().then(update);update();frame();
+})();
+</script>
+</body>
+</html>
