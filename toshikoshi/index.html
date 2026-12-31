@@ -62,6 +62,11 @@ h2{font-family:var(--display);font-weight:400;font-size:1.2rem;margin:34px 0 10p
 .songs time{font-family:var(--display);font-size:1.02rem;font-variant-numeric:tabular-nums;text-align:right}
 .songs .s{grid-column:3;font-size:.8rem;text-align:right;color:var(--mute)}.songs .ok{color:var(--leaf);font-weight:700}
 
+#yt{margin-top:22px;scroll-margin:20px}.vid{aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}.vid iframe,.vid>div{width:100%;height:100%;border:0;display:block}
+#ytn{margin-top:10px;font-weight:700;text-align:center}#ytn.ok{color:var(--leaf)}#ytn.bad{color:#ffb0a0}
+#urlf input{flex:1 1 200px;min-width:0;min-height:44px;border-radius:999px;border:2px solid var(--line);background:rgba(0,0,0,.32);padding:9px 16px;font-size:16px}
+.armed #ytn{display:none}.ghost:disabled{color:var(--mute);opacity:.6;cursor:not-allowed}
+.armed.video .stage{height:min(34svh,330px)}.armed.video #mochi{width:min(42vw,190px)}
 .tune canvas{display:block;width:100%;height:92px;margin-top:8px;border-radius:10px;background:rgba(0,0,0,.32);touch-action:pan-y;cursor:crosshair}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .row button,.ghost{background:none;border:2px solid var(--line);border-radius:999px;padding:9px 15px;font-weight:700;min-height:44px}
@@ -110,11 +115,15 @@ ul.tips{padding-left:1.2em}.tips li{margin:6px 0}
     <h1>曲のいちばん熱いところで、年を越す</h1>
     <p class="lead">曲を選んでセットすると、サビやドロップが0時ちょうどに来るように自動で再生します。</p>
 
-    <label class="load"><input id="files" type="file" accept="audio/*,.mp3,.m4a,.wav" multiple hidden>自分のmp3を入れる<small>まとめて選べます。端末の中だけで使い、どこにも送信しません。</small></label>
-    <p id="msg" role="status"></p>
-
     <h2 id="sh">曲</h2>
     <ul class="songs" id="songs" role="radiogroup" aria-labelledby="sh"></ul>
+  </div>
+
+  <section id="yt" hidden><div class="vid"><div id="ytp"></div></div><p id="ytn" role="status"></p></section>
+
+  <div class="pick">
+    <section id="url" hidden><h2 id="urlh"></h2><p class="note" id="urln"></p>
+      <form class="row" id="urlf"><input id="urli" type="url" inputmode="url" placeholder="https://youtu.be/…" aria-label="YouTubeのURL"><button>この動画を使う</button></form></section>
 
     <section class="tune" id="tune" hidden>
       <h2>0時に来る位置</h2>
@@ -124,37 +133,43 @@ ul.tips{padding-left:1.2em}.tips li{margin:6px 0}
       <div class="row"><button type="button" id="pre">ここを試聴</button><button type="button" id="reset">元に戻す</button></div>
     </section>
 
-    <section id="noMp3" hidden><h2>mp3がない人は</h2><p id="manual"></p></section>
+    <h2>mp3で流す</h2>
+    <p class="note">広告が出ず、いちばん正確です。mp3を入れた曲は、動画ではなくmp3で流れます。</p>
+    <label class="load"><input id="files" type="file" accept="audio/*,.mp3,.m4a,.wav" multiple hidden>自分のmp3を入れる<small>まとめて選べます。端末の中だけで使い、どこにも送信しません。</small></label>
+    <p id="msg" role="status"></p>
+
 
     <h2>音のズレ</h2>
     <p class="note">Bluetoothのスピーカーやイヤホンで音が遅れるときは、早めてください。</p>
     <div class="row"><button type="button" data-a="-50">遅く</button><output id="adj"></output><button type="button" data-a="50">早く</button></div>
 
     <h2>本番までに</h2>
-    <ul class="tips"><li>先に「30秒テスト」で音量とタイミングを確かめる</li><li>セットしたら、画面をつけたままこのページを開いておく</li><li>iPhoneは消音モードを切って、スマホの時計は自動設定にする</li></ul>
+    <ul class="tips"><li>動画で流す曲は、23:50ごろにセットする（早すぎると、直前に広告や再読み込みが入ることがあります）</li><li>先に「30秒テスト」で音量とタイミングを確かめる</li><li>セットしたら、画面をつけたままこのページを開いておく</li><li>iPhoneは消音モードを切って、スマホの時計は自動設定にする</li></ul>
   </div>
 </main>
 <div class="bar"><div><button class="ghost" id="test" type="button">30秒テスト</button><button class="go" id="go" type="button">セットする</button></div></div>
 
 <script>
 (()=>{"use strict";
-const $=i=>document.getElementById(i);
+const $=i=>document.getElementById(i),calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SONGS=[
  {id:"count",t:"カウント音だけ",m:"mp3なしで使えます",hit:10,len:16},
  {id:"pigstep",t:"Pigstep",by:"Lena Raine",m:"ビートが落ちる",hit:23.30,len:149.7,re:/pig\s*_*step/i},
  {id:"seek",t:"Here I Come",by:"LSPLASH",m:"追いかけっこが始まる",hit:7.12,len:112,re:/here[\s_-]*i[\s_-]*come/i,yt:"wd4rgoxdBXA"},
- {id:"mega",t:"MEGALOVANIA",by:"Toby Fox",m:"一気に激しくなる",hit:16,len:156,re:/megalovania/i},
+ {id:"mega",t:"MEGALOVANIA",by:"Toby Fox",m:"一気に激しくなる",hit:16,len:156,re:/megalovania/i,yt:"KK3KXAECte4"},
  {id:"petty",t:"Love Is a Long Road",by:"Tom Petty",m:"バンドがドン！と入る",hit:16.60,len:247,re:/long[\s_-]*road/i,yt:"xAgUYyosqVM"},
  {id:"vivant",t:"VIVANT メインテーマ",by:"千住明",m:"最後のジャーン！",hit:263.75,len:275.5,re:/vivant/i,yt:"MuGFcUggtDs"},
  {id:"m83",t:"Midnight City",by:"M83（公式MV版）",m:"ビートが戻って爆上がり",hit:162.43,len:243.3,re:/midnight[\s_-]*city/i,yt:"dX3k_QDnzHE"},
  {id:"ticking",t:"TICKING（Sped Up版）",m:"ドロップ",hit:49.01,len:229.4,re:/ticking/i},
- {id:"own",t:"ほかの曲",m:"好きなmp3で、位置も自分で決める",hit:30}
+ {id:"own",t:"ほかの曲",m:"好きな動画やmp3で、位置も自分で決める",hit:30}
 ];
 const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem("tk_"+k));return v??d}catch{return d}};
 const put=(k,v)=>{try{localStorage.setItem("tk_"+k,JSON.stringify(v))}catch{}};
-const st={sel:get("sel","count"),hits:get("hits",{}),adj:get("adj",0),files:{},buf:{},armed:false,test:false,target:0,done:false};
+const st={sel:get("sel","count"),hits:get("hits",{}),urls:get("urls",{}),adj:get("adj",0),files:{},buf:{},armed:false,test:false,target:0,done:false};
 if(!SONGS.some(s=>s.id===st.sel))st.sel="count";
-const cur=()=>SONGS.find(s=>s.id===st.sel), hitOf=s=>st.hits[s.id]??s.hit;
+const cur=()=>SONGS.find(s=>s.id===st.sel), ytOf=s=>st.urls[s.id]||s.yt;
+const modeOf=s=>s.id==="count"?"count":st.files[s.id]?"mp3":ytOf(s)?"yt":null;
+const hk=s=>s.id+(modeOf(s)==="yt"?"@"+ytOf(s):""),hitOf=s=>st.hits[hk(s)]??s.hit;
 const nextNY=()=>new Date(new Date().getFullYear()+1,0,1).getTime();
 const pad=n=>String(n).padStart(2,"0");
 const hms=ms=>{const d=new Date(ms);return pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())};
@@ -189,7 +204,7 @@ const kill=()=>{if(node){node.onended=null;try{node.stop()}catch{}node=null}};
 const stopPre=()=>{if(preN){try{preN.stop()}catch{}preN=null}};
 function play(b,when,off){const n=ctx.createBufferSource();n.buffer=b;n.connect(out);n.start(when,off);return n}
 function sync(){ // 0時から逆算した開始時刻に、ずっと合わせ続ける
- if(!st.armed)return;const s=cur(),b=st.buf[s.id];if(!b)return;
+ if(!st.armed||modeOf(cur())==="yt")return;const s=cur(),b=st.buf[s.id];if(!b)return;
  if(ctx.state!=="running"){ctx.resume().catch(()=>{});return}
  const lat=ctx.outputLatency||ctx.baseLatency||0,rem=(st.target-Date.now())/1000;
  const ideal=ctx.currentTime+rem-hitOf(s)-lat-st.adj/1000,wait=ideal-ctx.currentTime;
@@ -197,25 +212,66 @@ function sync(){ // 0時から逆算した開始時刻に、ずっと合わせ�
  if(node){const started=plan<=ctx.currentTime,e=Math.abs(ideal-plan);if(e<(started?.15:.03)||(!started&&plan-ctx.currentTime<.15))return;kill()}
  plan=ideal;node=wait>=0?play(b,ideal,0):play(b,0,-wait);window.__tk={plan,hit:hitOf(s),wait}}
 
+/* ---- YouTubeの埋め込み ---- */
+const Y={p:null,id:null,ok:false,primed:false,phase:"",smp:[],lat:.3,err:null,say:"",hold:0,cut:0,
+ note(t,c){$("ytn").textContent=t;$("ytn").className=c||""},
+ load(id){
+  if(this.id===id)return;this.id=id;this.primed=false;this.bad=false;this.note("動画を読み込み中…");
+  if(this.p){if(this.ok){this.p.setPlaybackRate(1);this.p.cueVideoById(id);this.ask()}return}
+  this.p={};const make=()=>{this.p=new YT.Player("ytp",{videoId:id,width:"100%",height:"100%",playerVars:{playsinline:1,rel:0,origin:location.origin},events:{
+    onReady:()=>{this.ok=true;if(this.id!==id)this.p.cueVideoById(this.id);this.ask()},
+    onError:e=>{this.bad=true;this.primed=false;this.note(e.data===101||e.data===150?"この動画は埋め込みが禁止されています。別の動画のURLかmp3を使ってください。":"この動画は再生できません（"+e.data+"）。別の動画のURLかmp3を使ってください。","bad");buttons()}}})};
+  if(window.YT&&YT.Player)make();else{window.onYouTubeIframeAPIReady=make;const c=document.createElement("script");c.src="https://www.youtube.com/iframe_api";c.onerror=()=>this.note("YouTubeを読み込めませんでした。通信を確認してください。","bad");document.head.append(c)}},
+ ask(){this.note("動画の▶を1回押してください。広告が出たら、ここで終わらせておきます。");buttons()},
+ stop(){if(this.ok)try{this.p.pauseVideo()}catch{}},
+ preview(h){if(!this.primed)return this.ask();this.p.seekTo(Math.max(0,h-3),true);this.p.playVideo();clearTimeout(this.cut);this.cut=setTimeout(()=>{if(!st.armed)this.p.pauseVideo()},7000);$("yt").scrollIntoView({block:"center"})},
+ rem(){return(st.target-Date.now())/1000},
+ arm(){ // 0時に間に合う位置へ動かして、止めたまま待つ
+  clearTimeout(this.cut);const h=hitOf(cur()),r=this.rem();this.from=h<r-3?0:Math.max(0,h-(r-4));this.phase="wait";this.err=null;this.say="";this.smp=[];this.hold=0;
+  this.p.setPlaybackRate(1);this.p.pauseVideo();this.p.seekTo(this.from,true)},
+ disarm(){this.phase="";this.say="";if(this.ok&&this.primed){this.p.setPlaybackRate(1);this.p.pauseVideo();this.p.seekTo(0,true)}},
+ tick(){
+  if(!this.ok||!this.p.getPlayerState)return;const now=Date.now(),s=this.p.getPlayerState(),c=this.p.getCurrentTime()||0;
+  if(!st.armed){if(!this.primed&&!this.bad&&s===1&&c>.8){this.primed=true;this.p.pauseVideo();this.p.seekTo(0,true);this.note("準備OK。セットできます。","ok");buttons()}return}
+  if(!this.phase)return;const h=hitOf(cur()),r=this.rem()-st.adj/1000;
+  if(this.phase==="wait"){if(r<=h-this.from+this.lat){this.p.playVideo();this.phase="play";this.t0=now;this.on=0}return}
+  if(s!==1){this.on=0;this.smp=[];if(now-this.t0>2500&&r>-2)this.say=s===2||s===5||s===-1?"再生が止まっています。動画を1回タップしてください。":"読み込み中…";return}
+  this.say="";if(!this.on)this.on=now;
+  if(now-this.on<500||now<this.hold)return;
+  this.smp.push([now,c-now/1000]);this.smp=this.smp.filter(x=>now-x[0]<1200);
+  if(this.smp.length<8)return;
+  const e=h-(st.target-st.adj)/1000-Math.max(...this.smp.map(x=>x[1])); // ＋なら動画が遅れている
+  if(r>-.3||this.err==null)this.err=e;
+  if(r<1.2)return;
+  if(Math.abs(e)>2.5&&r>5){this.p.seekTo(Math.max(0,h-r+.4),true);this.on=0;this.smp=[];return}
+  if(Math.abs(e)>.06){const d=Math.min(Math.abs(e)/.25,r-.8);this.p.setPlaybackRate(e>0?1.25:.75);this.hold=now+d*1000+500;this.smp=[];setTimeout(()=>this.p.setPlaybackRate(1),d*1000)}}};
+setInterval(()=>Y.tick(),60);
+function buttons(){if(st.armed)return;const md=modeOf(cur()),ok=md==="yt"?Y.primed:!!md;$("go").disabled=$("test").disabled=!ok;$("go").textContent=ok?"セットする":md==="yt"?(Y.bad?"この動画は使えません":"先に動画の▶を押す"):"先に曲を入れる"}
+$("urlf").onsubmit=e=>{e.preventDefault();const m=$("urli").value.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);if(!m){$("urln").textContent="YouTubeのURLを貼ってください。";return}
+ st.urls[st.sel]=m[1];put("urls",st.urls);$("urli").value="";update();$("yt").scrollIntoView({block:"center"})};
+
 /* ---- 曲リスト ---- */
 function list(){
  $("songs").innerHTML="";
  for(const s of SONGS){const li=document.createElement("li"),l=document.createElement("label"),i=document.createElement("input");
-  i.type="radio";i.name="song";i.checked=s.id===st.sel;i.onchange=()=>{st.sel=s.id;put("sel",s.id);stopPre();update()};
+  i.type="radio";i.name="song";i.checked=s.id===st.sel;i.onchange=()=>{st.sel=s.id;put("sel",s.id);stopPre();update();const t=modeOf(s)==="yt"?$("yt"):modeOf(s)?null:$("url");if(t)t.scrollIntoView({block:"center",behavior:calm?"auto":"smooth"})};
   const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};
-  const f=st.files[s.id],ok=s.id==="count"||f;
-  l.append(i,mk("strong","",s.id==="own"&&f?f.name.replace(/\.[^.]+$/,""):s.t),mk("time","",s.id==="own"&&!f?"":hms(startOf(s))),mk("span","m",(s.by?s.by+"／":"")+s.m),mk("span","s"+(ok?" ok":""),ok?"準備OK":"mp3が必要"));
+  const f=st.files[s.id],md=modeOf(s);
+  l.append(i,mk("strong","",s.id==="own"&&f?f.name.replace(/\.[^.]+$/,""):s.t),mk("time","",s.id==="own"&&!md?"":hms(startOf(s))),mk("span","m",(s.by?s.by+"／":"")+s.m),mk("span","s"+(md?" ok":""),{count:"そのまま使える",mp3:"mp3で再生",yt:"動画で再生"}[md]||"URLかmp3が必要"));
   li.append(l);$("songs").append(li)}
 }
 let up=0;
 async function update(){
- const s=cur(),mine=++up,has=s.id==="count"||!!st.files[s.id];list();
- $("go").disabled=$("test").disabled=!has;$("go").textContent=has?"セットする":"先にmp3を入れる";
- $("tune").hidden=!st.files[s.id];
- $("noMp3").hidden=!(s.yt&&!st.files[s.id]);
- if(s.yt){$("manual").textContent="";const a=document.createElement("a");a.href="https://www.youtube.com/watch?v="+s.yt;a.target="_blank";a.rel="noopener";a.textContent="YouTubeの動画";$("manual").append(a,"を "+hms(startOf(s))+" ちょうどに再生してください。広告が出ると遅れます。")}
+ const s=cur(),mine=++up,md=modeOf(s);list();
+ $("tune").hidden=md!=="mp3"&&md!=="yt";$("wave").hidden=md!=="mp3";
+ $("url").hidden=s.id==="count"||md==="mp3";
+ $("urlh").textContent=md==="yt"?"別の動画を使う":"YouTubeのURLを入れる";
+ $("urln").textContent=s.id==="ticking"?"長さが3:49のSped Up版を使うと、位置がそのまま合います。":s.id==="pigstep"?"長さが2:29〜2:30のStereo Mix版を使うと、位置がそのまま合います。":"動画によって曲の始まりが違うので、下の「0時に来る位置」で合わせてください。";
+ $("yt").hidden=md!=="yt";if(md==="yt")Y.load(ytOf(s));else Y.stop();
+ buttons();
  $("adj").textContent=st.adj===0?"なし":Math.abs(st.adj)+"ms "+(st.adj>0?"早く":"遅く");
  $("hit").textContent=pos(hitOf(s));
+ if(md==="yt")$("tnote").textContent="試聴して、いちばん熱いところに合わせられます。";
  if(st.files[s.id]){
   $("tnote").textContent="読み込み中…";let b;try{b=await bufOf(s)}catch{b=null}
   if(mine!==up)return;
@@ -228,16 +284,16 @@ function wave(b,h){
  const d=b.getChannelData(0),n=Math.floor(w/3),z=Math.floor(d.length/n),hx=h/b.duration*w;
  for(let i=0;i<n;i++){let m=0;for(let j=0;j<z;j+=16){const v=Math.abs(d[i*z+j]);if(v>m)m=v}const y=Math.max(2,m*(H-14));g.fillStyle=i*3<hx?"rgba(255,243,220,.42)":"#FF8A00";g.fillRect(i*3,(H-y)/2,2,y)}
  g.fillStyle="#FFF3DC";g.fillRect(hx-1,0,2,H)}
-function setHit(v){const s=cur(),b=st.buf[s.id];v=Math.max(0,Math.min(v,(b?b.duration:600)-.1));st.hits[s.id]=Math.round(v*100)/100;put("hits",st.hits);update()}
+function setHit(v){const s=cur(),b=st.buf[s.id];v=Math.max(0,Math.min(v,(b?b.duration:7200)-.1));st.hits[hk(s)]=Math.round(v*100)/100;put("hits",st.hits);update()}
 $("wave").onclick=e=>{const b=st.buf[st.sel];if(b)setHit(e.offsetX/$("wave").clientWidth*b.duration)};
 document.querySelectorAll("[data-h]").forEach(x=>x.onclick=()=>setHit(hitOf(cur())+ +x.dataset.h));
 document.querySelectorAll("[data-a]").forEach(x=>x.onclick=()=>{st.adj=Math.max(-1000,Math.min(1000,st.adj+ +x.dataset.a));put("adj",st.adj);update()});
-$("reset").onclick=()=>{delete st.hits[st.sel];put("hits",st.hits);update()};
-$("pre").onclick=async()=>{const b=await bufOf(cur());if(!b)return;stopPre();const o=Math.max(0,hitOf(cur())-3);preN=play(b,0,o);const n=preN;setTimeout(()=>{if(preN===n)stopPre()},7000)};
+$("reset").onclick=()=>{delete st.hits[hk(cur())];put("hits",st.hits);update()};
+$("pre").onclick=async()=>{if(modeOf(cur())==="yt")return Y.preview(hitOf(cur()));const b=await bufOf(cur());if(!b)return;stopPre();const o=Math.max(0,hitOf(cur())-3);preN=play(b,0,o);const n=preN;setTimeout(()=>{if(preN===n)stopPre()},7000)};
 
 $("files").onchange=async e=>{
  const fs=[...e.target.files];e.target.value="";if(!fs.length)return;const got=[];let last;
- for(const f of fs){let s=SONGS.find(x=>x.re&&x.re.test(f.name));if(!s){s=cur().re&&fs.length===1&&!st.files[st.sel]?cur():SONGS.at(-1)}
+ for(const f of fs){let s=SONGS.find(x=>x.re&&x.re.test(f.name));if(!s){s=cur().id!=="count"&&fs.length===1&&!st.files[st.sel]?cur():SONGS.at(-1)}
   st.files[s.id]=f;delete st.buf[s.id];if(s.id==="own"){delete st.hits.own;put("hits",st.hits)}save(s.id,f);got.push(s.id==="own"?f.name:s.t);last=s}
  st.sel=last.id;put("sel",st.sel);$("msg").className="";$("msg").textContent=got.join("、")+" を入れました";update()};
 
@@ -245,20 +301,20 @@ $("files").onchange=async e=>{
 let lock=null;
 const wake=async()=>{try{if(st.armed&&"wakeLock" in navigator&&document.visibilityState==="visible")lock=await navigator.wakeLock.request("screen")}catch{}};
 async function arm(test){
- audio();stopPre();const s=cur();let b;try{b=await bufOf(s)}catch{}
- if(!b){$("msg").className="bad";$("msg").textContent="曲を読み込めませんでした。mp3を入れ直してください。";$("msg").scrollIntoView({block:"center"});return}
- const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.frequency.value=660;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ctx.destination);if(!test){o.start(t);o.stop(t+.26)}
+ const s=cur(),v=modeOf(s)==="yt";let b;if(!v){audio();stopPre();try{b=await bufOf(s)}catch{}}
+ if(!b&&!v){$("msg").className="bad";$("msg").textContent="曲を読み込めませんでした。mp3を入れ直してください。";$("msg").scrollIntoView({block:"center"});return}
+ if(!v&&!test){const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.frequency.value=660;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.26)}
  st.armed=true;st.test=test;st.done=false;st.target=test?Date.now()+30000:nextNY();
- document.body.classList.add("armed");$("test").hidden=true;$("go").textContent=test?"テストをやめる":"セットをやめる";$("go").disabled=false;
- $("nowT").textContent=s.id==="own"?st.files.own.name.replace(/\.[^.]+$/,""):s.t;scrollTo(0,0);wake();sync();land(false)}
-function disarm(){st.armed=false;kill();document.body.classList.remove("armed");$("test").hidden=false;try{lock&&lock.release()}catch{}lock=null;st.done=false;land(false);update()}
+ document.body.classList.add("armed");document.body.classList.toggle("video",v);$("test").hidden=true;$("go").textContent=test?"テストをやめる":"セットをやめる";$("go").disabled=false;
+ $("nowT").textContent=s.id==="own"?st.files.own.name.replace(/\.[^.]+$/,""):s.t;scrollTo(0,0);wake();v?Y.arm():sync();land(false)}
+function disarm(){st.armed=false;kill();Y.disarm();document.body.classList.remove("armed");$("test").hidden=false;try{lock&&lock.release()}catch{}lock=null;st.done=false;land(false);update()}
 $("go").onclick=()=>st.armed?disarm():arm(false);
 $("test").onclick=()=>arm(true);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){wake();sync()}});
 setInterval(sync,200);
 
 /* ---- 画面 ---- */
-const calm=matchMedia("(prefers-reduced-motion: reduce)").matches,pk=$("ponkan"),mo=$("mochi");
+const pk=$("ponkan"),mo=$("mochi");
 for(let i=0;i<18;i++)$("burst").append(document.createElement("i"));
 function land(yes){
  mo.getAnimations().forEach(a=>a.cancel());if(!yes||calm)return;
@@ -271,9 +327,9 @@ function frame(){
  const live=st.armed,t=live?st.target:nextNY(),ms=t-Date.now(),rem=Math.max(0,ms/1000);
  if(live&&ms<=0&&!st.done){st.done=true;land(true)}
  const year=st.test?"0:00":String(new Date(live?st.target:nextNY()).getFullYear());
- if(live&&st.done){digits(year,true);$("sub").textContent=st.test?"テスト終了。0時はこのタイミングです。":"あけましておめでとう"}
+ if(live&&st.done){digits(year,true);$("sub").textContent=st.test?"テスト終了。0時はこのタイミングです。"+(modeOf(cur())==="yt"&&Y.err!=null?"（ズレ 約"+Math.abs(Y.err).toFixed(2)+"秒）":""):"あけましておめでとう"}
  else{const s=Math.ceil(rem),h=Math.floor(s/3600);digits(s<=10?String(s):h>=100?Math.ceil(h/24)+"日":h?h+":"+pad(Math.floor(s/60)%60)+":"+pad(s%60):Math.floor(s/60)+":"+pad(s%60),h>=100);$("sub").textContent=st.test&&live?"テスト中":new Date(t).getFullYear()+"年まで"}
- if(live){const s=cur(),w=rem-hitOf(s);$("nowS").textContent=st.done?"":ctx&&ctx.state!=="running"?"音が止まっています。画面を一度タップしてください。":w>0?hms(st.target-hitOf(s)*1000)+" に再生が始まります":"再生中"}
+ if(live){const s=cur(),w=rem-hitOf(s);$("nowS").textContent=st.done?"":modeOf(s)==="yt"?(Y.say||(w>0?hms(st.target-hitOf(s)*1000)+" に再生が始まります":"再生中")):ctx&&ctx.state!=="running"?"音が止まっています。画面を一度タップしてください。":w>0?hms(st.target-hitOf(s)*1000)+" に再生が始まります":"再生中"}
  // ぽんかんは残り時間に合わせて落ちてきて、0時に鏡餅へ乗る
  const span=st.test&&live?30:43200,p=live&&st.done?1:1-Math.log1p(Math.min(rem,span))/Math.log1p(span);
  const floor=pk.parentNode.clientHeight-mo.clientHeight*.82-pk.clientHeight*.93,sway=calm||p===1?0:Math.sin(Date.now()/1400)*6*(1-p);
