@@ -222,7 +222,7 @@ const SONGS=[
  {id:"undress",t:"Undress Rehearsal（Slowed）",by:"VXLTAGE",m:"2回目のドロップで年が明ける",hit:59.3,yt:"yQTawizLgMw",guess:true,g:"依頼曲"},
  {id:"hitori",t:"ひとりごつ",by:"ハチワレ（ちいかわ）",m:"サビに入った瞬間、しっとり年が明ける",hit:38.2,yt:"8SoWzkMO1YQ",guess:true,g:"依頼曲"},
  {id:"ultra",t:"ultra soul",by:"B'z",m:"「ハイ！」の瞬間に年が明ける",hit:66.5,yt:"Ujb-ZeX7Mo8",guess:true,g:"依頼曲"},
- {id:"demon",t:"DEMON'S SHOT",by:"Aiobahn +81 feat. DEMONDICE",m:"1番のサビで年が明ける",hit:77.9,yt:"OWDcn7hl16A",guess:true,g:"依頼曲"},
+ {id:"teeth",t:"Teeth（Deep House Remix）",by:"5 Seconds of Summer／4hhhi・GGWVP Remix",m:"静かになってからの大ドロップで年が明ける",hit:97.9,len:297.9,re:/teeth/i,yt:"YUcRWvJgZGE",guess:true,g:"依頼曲"},
  {id:"violin",t:"World's Smallest Violin",by:"AJR",m:"終盤、一気に加速し始める瞬間に年が明ける",hit:156.5,yt:"PEnJbjBuxnw",guess:true,g:"依頼曲"},
  {id:"own",t:"ほかの動画",m:"好きなYouTube動画で、位置も自分で決める",hit:30,g:"自分で選ぶ"}
 ];
@@ -455,12 +455,12 @@ document.addEventListener("click",()=>{if(st.armed&&ctx&&ctx.state!=="running")c
 /* ---- VFX ---- */
 const FX=(()=>{
  const bg=$("stars"),ft=$("fx"),B=bg.getContext("2d"),F=ft.getContext("2d"),R=Math.random,TAU=6.2832,root=document.documentElement;
- const PAL={count:["#FF8A00","#FFD36B","#FFF3DC","dot"],pigstep:["#FF5A1F","#FFB21C","#C9281A","sq"],seek:["#FF2A14","#FFD9B0","#B0160C","line"],mega:["#35E6FF","#FFE93B","#FFFFFF","sq"],inmu:["#4C86FF","#FFD23F","#FFFFFF","line"],inmu1:["#4C86FF","#FFD23F","#FFFFFF","line"],bonnou:["#FF5A3C","#FFC24B","#FFF0D0","sand"],portals:["#FFC34D","#5AB0FF","#E8413A","line"],lucky:["#86E05A","#FFB8DC","#FFF3A8","dot"],hopes:["#FF6AD5","#6AE4FF","#FFE76A","dot"],petty:["#FFB03A","#FF7A3C","#7FC4FF","dot"],vivant:["#FFC766","#E2481A","#FFF0C8","sand"],m83:["#FF7AC6","#7AD8FF","#9C8CFF","dot"],ticking:["#7DFFB2","#E9FFF3","#FF6A4D","tick"],tickbb:["#FF4D8D","#FFD0E2","#7DFFB2","tick"],undress:["#B04DFF","#FF4DA6","#E8D6FF","sq"],hitori:["#6FB7FF","#FFE9A8","#FFFFFF","dot"],ultra:["#FF3B30","#FFD23F","#FFFFFF","line"],demon:["#FF5FA8","#C8143C","#FFD6EA","sq"],violin:["#E8453C","#5B8DEF","#FFE2A8","line"],own:["#FF8A00","#9C8CFF","#FFF3DC","dot"]};
+ const PAL={count:["#FF8A00","#FFD36B","#FFF3DC","dot"],pigstep:["#FF5A1F","#FFB21C","#C9281A","sq"],seek:["#FF2A14","#FFD9B0","#B0160C","line"],mega:["#35E6FF","#FFE93B","#FFFFFF","sq"],inmu:["#4C86FF","#FFD23F","#FFFFFF","line"],inmu1:["#4C86FF","#FFD23F","#FFFFFF","line"],bonnou:["#FF5A3C","#FFC24B","#FFF0D0","sand"],portals:["#FFC34D","#5AB0FF","#E8413A","line"],lucky:["#86E05A","#FFB8DC","#FFF3A8","dot"],hopes:["#FF6AD5","#6AE4FF","#FFE76A","dot"],petty:["#FFB03A","#FF7A3C","#7FC4FF","dot"],vivant:["#FFC766","#E2481A","#FFF0C8","sand"],m83:["#FF7AC6","#7AD8FF","#9C8CFF","dot"],ticking:["#7DFFB2","#E9FFF3","#FF6A4D","tick"],tickbb:["#FF4D8D","#FFD0E2","#7DFFB2","tick"],undress:["#B04DFF","#FF4DA6","#E8D6FF","sq"],hitori:["#6FB7FF","#FFE9A8","#FFFFFF","dot"],ultra:["#FF3B30","#FFD23F","#FFFFFF","line"],teeth:["#FF5FA8","#C8143C","#FFD6EA","sq"],violin:["#E8453C","#5B8DEF","#FFE2A8","line"],own:["#FF8A00","#9C8CFF","#FFF3DC","dot"]};
  let W=0,H=0,last=0,sec=-1,since=0,next=0,shoot=4,warp=0,boom=0,low=0,peak=0,shake=0;
  const star=[...Array(170)].map(()=>({a:R()*TAU,d:.05+R()*1.1,z:.15+R()*.85,o:R()>.86,k:R()*TAU})),amb=[...Array(46)].map(()=>({x:R(),y:R(),z:.3+R()*.7,k:R()*TAU}));
  const SW=()=>document.querySelector(".show").offsetWidth;let c1="",P=[],Q=[],rings=[],rockets=[],sh=[]; // P=奥の粒 Q=手前の粒
  const spec=new Uint8Array(2048),NB=16,LV=new Float32Array(NB),MX=new Float32Array(NB).fill(.5),CAP=new Float32Array(NB),data={},vz=$("viz"),V=vz.getContext("2d");
- const load=s=>{if(s.id in data||!["seek","mega","petty","vivant","m83","ticking","tickbb"].includes(s.id))return;data[s.id]=null;fetch("viz/"+s.id+".bin").then(x=>x.ok?x.arrayBuffer():null).then(b=>{data[s.id]=b&&new Uint8Array(b)}).catch(()=>{})};
+ const load=s=>{if(s.id in data||!["seek","mega","petty","vivant","m83","ticking","tickbb","teeth"].includes(s.id))return;data[s.id]=null;fetch("viz/"+s.id+".bin").then(x=>x.ok?x.arrayBuffer():null).then(b=>{data[s.id]=b&&new Uint8Array(b)}).catch(()=>{})};
  function levels(dt){ // いま鳴っている音の強さを16の高さに分ける
   const s=cur(),yt=modeOf(s)==="yt";let on=false;const t=new Float32Array(NB);
   if(yt){if(ytOf(s)===s.yt){load(s);const d=data[s.id];if(d&&Y.vb!=null){const f=(Y.vb+Date.now()/1000)*20,i=Math.floor(f),u=f-i;if(i>=0&&(i+2)*NB<=d.length){on=true;for(let k=0;k<NB;k++)t[k]=(d[i*NB+k]*(1-u)+d[(i+1)*NB+k]*u)/255}}}}
