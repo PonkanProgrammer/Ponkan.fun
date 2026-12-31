@@ -60,6 +60,7 @@ h2{font-family:var(--display);font-weight:400;font-size:1.2rem;margin:34px 0 10p
 
 .songs{list-style:none;padding:0;border-top:1px solid var(--line)}
 .songs li{border-bottom:1px solid var(--line)}
+.songs .g{font-family:var(--display);font-size:1.1rem;padding:26px 0 8px}
 .songs label{display:grid;grid-template-columns:26px 1fr auto;gap:0 12px;align-items:center;padding:13px 0;cursor:pointer}
 .songs input{appearance:none;-webkit-appearance:none;width:26px;height:26px;border:2px solid var(--mute);border-radius:50%;grid-row:1/3}
 .songs input:checked{border-color:var(--peel);background:radial-gradient(circle,var(--peel) 48%,transparent 52%)}
@@ -205,13 +206,14 @@ const SONGS=[
  {id:"pigstep",t:"Pigstep",by:"Lena Raine",m:"ビートが落ちる",hit:23.30,len:149.7,re:/pig\s*_*step/i},
  {id:"seek",t:"Here I Come",by:"LSPLASH",m:"追いかけっこが始まる",hit:7.12,len:112,re:/here[\s_-]*i[\s_-]*come/i,yt:"wd4rgoxdBXA"},
  {id:"mega",t:"MEGALOVANIA",by:"Toby Fox",m:"一気に激しくなる",hit:16,len:156,re:/megalovania/i,yt:"KK3KXAECte4"},
- {id:"hopes",t:"夢と希望",by:"Toby Fox",m:"イントロ明けで一気に走り出す",hit:22.46,re:/^(?!.*field).*(hopes[\s_-]*(and|&)[\s_-]*dreams|夢と希望)/i,yt:"rB9NtfWenTs",guess:true},
  {id:"petty",t:"Love Is a Long Road",by:"Tom Petty",m:"バンドがドン！と入る",hit:16.60,len:247,re:/long[\s_-]*road/i,yt:"xAgUYyosqVM"},
  {id:"vivant",t:"VIVANT メインテーマ",by:"千住明",m:"最後のジャーン！",hit:263.75,len:275.5,re:/vivant/i,yt:"MuGFcUggtDs"},
  {id:"m83",t:"Midnight City",by:"M83（公式MV版）",m:"ビートが戻って爆上がり",hit:162.43,len:243.3,re:/midnight[\s_-]*city/i,yt:"dX3k_QDnzHE"},
  {id:"ticking",t:"TICKING（Sped Up版）",by:"TIN",m:"ドロップ",hit:49.01,len:229.4,re:/^(?!.*(bass|boost)).*ticking/i,yt:"I3iIlc8lfYs"},
  {id:"tickbb",t:"TICKING（Bass Boosted）",by:"TIN",m:"重低音ドロップ",hit:51.27,len:240,re:/ticking/i,yt:"ZQlQklqfegs",guess:true},
- {id:"own",t:"ほかの曲",m:"好きな動画やmp3で、位置も自分で決める",hit:30}
+ {id:"hopes",t:"夢と希望",by:"Toby Fox",m:"イントロ明けで一気に走り出す",hit:22.46,re:/^(?!.*field).*(hopes[\s_-]*(and|&)[\s_-]*dreams|夢と希望)/i,yt:"rB9NtfWenTs",guess:true,g:"依頼曲"},
+ {id:"lucky",t:"Lucky Girl Syndrome",by:"ILLIT",m:"サビで年が明ける",hit:36,re:/lucky[\s_-]*girl/i,yt:"UCmgGZbfjmk",guess:true,g:"依頼曲"},
+ {id:"own",t:"ほかの曲",m:"好きな動画やmp3で、位置も自分で決める",hit:30,g:"自分で選ぶ"}
 ];
 const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem("tk_"+k));return v??d}catch{return d}};
 const put=(k,v)=>{try{localStorage.setItem("tk_"+k,JSON.stringify(v))}catch{}};
@@ -315,7 +317,8 @@ $("urlf").onsubmit=e=>{e.preventDefault();const m=$("urli").value.match(/(?:v=|y
 /* ---- 曲リスト ---- */
 function list(){
  $("songs").innerHTML="";
- for(const s of SONGS){const li=document.createElement("li"),l=document.createElement("label"),i=document.createElement("input");
+ let g="";for(const s of SONGS){if((s.g||"")!==g){g=s.g;const d=document.createElement("li");d.className="g";d.setAttribute("role","presentation");d.textContent=g;$("songs").append(d)}
+  const li=document.createElement("li"),l=document.createElement("label"),i=document.createElement("input");
   i.type="radio";i.name="song";i.checked=s.id===st.sel;i.onchange=()=>{st.sel=s.id;put("sel",s.id);stopPre();update();FX.pick();const t=modeOf(s)==="yt"?$("yt"):modeOf(s)?null:$("url");if(t)t.scrollIntoView({block:"center",behavior:calm?"auto":"smooth"})};
   const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};
   const f=st.files[s.id],md=modeOf(s);
@@ -417,7 +420,7 @@ document.addEventListener("click",()=>{if(st.armed&&ctx&&ctx.state!=="running")c
 /* ---- VFX ---- */
 const FX=(()=>{
  const bg=$("stars"),ft=$("fx"),B=bg.getContext("2d"),F=ft.getContext("2d"),R=Math.random,TAU=6.2832,root=document.documentElement;
- const PAL={count:["#FF8A00","#FFD36B","#FFF3DC","dot"],pigstep:["#FF5A1F","#FFB21C","#C9281A","sq"],seek:["#FF2A14","#FFD9B0","#B0160C","line"],mega:["#35E6FF","#FFE93B","#FFFFFF","sq"],hopes:["#FF6AD5","#6AE4FF","#FFE76A","dot"],petty:["#FFB03A","#FF7A3C","#7FC4FF","dot"],vivant:["#FFC766","#E2481A","#FFF0C8","sand"],m83:["#FF7AC6","#7AD8FF","#9C8CFF","dot"],ticking:["#7DFFB2","#E9FFF3","#FF6A4D","tick"],tickbb:["#FF4D8D","#FFD0E2","#7DFFB2","tick"],own:["#FF8A00","#9C8CFF","#FFF3DC","dot"]};
+ const PAL={count:["#FF8A00","#FFD36B","#FFF3DC","dot"],pigstep:["#FF5A1F","#FFB21C","#C9281A","sq"],seek:["#FF2A14","#FFD9B0","#B0160C","line"],mega:["#35E6FF","#FFE93B","#FFFFFF","sq"],lucky:["#86E05A","#FFB8DC","#FFF3A8","dot"],hopes:["#FF6AD5","#6AE4FF","#FFE76A","dot"],petty:["#FFB03A","#FF7A3C","#7FC4FF","dot"],vivant:["#FFC766","#E2481A","#FFF0C8","sand"],m83:["#FF7AC6","#7AD8FF","#9C8CFF","dot"],ticking:["#7DFFB2","#E9FFF3","#FF6A4D","tick"],tickbb:["#FF4D8D","#FFD0E2","#7DFFB2","tick"],own:["#FF8A00","#9C8CFF","#FFF3DC","dot"]};
  let W=0,H=0,last=0,sec=-1,since=0,next=0,shoot=4,warp=0,boom=0,low=0,peak=0,shake=0;
  const star=[...Array(170)].map(()=>({a:R()*TAU,d:.05+R()*1.1,z:.15+R()*.85,o:R()>.86,k:R()*TAU})),amb=[...Array(46)].map(()=>({x:R(),y:R(),z:.3+R()*.7,k:R()*TAU}));
  const SW=()=>document.querySelector(".show").offsetWidth;let c1="",P=[],Q=[],rings=[],rockets=[],sh=[]; // P=奥の粒 Q=手前の粒
