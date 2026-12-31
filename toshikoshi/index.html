@@ -78,8 +78,10 @@ h2{font-family:var(--display);font-weight:400;font-size:1.2rem;margin:34px 0 10p
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .row button,.ghost{background:none;border:2px solid var(--line);border-radius:999px;padding:9px 15px;font-weight:700;min-height:44px}
 .row button:hover,.ghost:hover{border-color:var(--pith)}
-.row output{font-family:var(--display);min-width:4.6em;text-align:center;font-size:1.05rem}
-.nudge{flex-wrap:nowrap;justify-content:space-between;gap:5px}.nudge button{padding:9px 10px;white-space:nowrap;font-size:.92rem}
+.nudge #hit{order:-1;flex:0 0 100%;font-size:1.5rem;margin-bottom:4px}
+#hit{background:rgba(9,7,20,.6);border:0;border-bottom:2px solid var(--peel);border-radius:6px 6px 0 0;padding:8px 2px;color:inherit}
+.row output,#hit{font-family:var(--display);min-width:4.6em;text-align:center;font-size:1.05rem}
+.nudge{gap:8px}.nudge button{padding:9px 10px;white-space:nowrap;font-size:.92rem}
 ul.tips{padding-left:1.2em}.tips li{margin:6px 0}
 
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--sky) 30%)}
@@ -170,13 +172,13 @@ ul.tips{padding-left:1.2em}.tips li{margin:6px 0}
 
   <div class="pick">
     <section id="url" hidden><h2 id="urlh"></h2><p class="note" id="urln"></p>
-      <form class="row" id="urlf"><input id="urli" type="url" inputmode="url" placeholder="https://youtu.be/…" aria-label="YouTubeのURL"><button>この動画を使う</button></form></section>
+      <form class="row" id="urlf" novalidate><input id="urli" type="url" inputmode="url" placeholder="https://youtu.be/…" aria-label="YouTubeのURL"><button>この動画を使う</button></form></section>
 
     <section class="tune" id="tune" hidden>
       <h2>0時に来る位置</h2>
       <p class="note" id="tnote"></p>
       <canvas id="wave" role="img" aria-label="曲の波形。タップした位置が0時に来ます"></canvas>
-      <div class="row nudge"><button type="button" data-h="-1">−1秒</button><button type="button" data-h="-.05">−0.05</button><output id="hit"></output><button type="button" data-h=".05">＋0.05</button><button type="button" data-h="1">＋1秒</button></div>
+      <div class="row nudge"><button type="button" data-h="-1">−1秒</button><button type="button" data-h="-.05">−0.05</button><input id="hit" type="text" enterkeyhint="done" autocomplete="off" aria-label="0時に来る位置（分:秒）"><button type="button" data-h=".05">＋0.05</button><button type="button" data-h="1">＋1秒</button></div>
       <div class="row"><button type="button" id="pre">ここを試聴</button><button type="button" id="reset">元に戻す</button></div>
       <div class="row" id="nowr" hidden><button type="button" id="nowh">いま鳴っている所を0時にする</button></div>
     </section>
@@ -214,6 +216,7 @@ const SONGS=[
  {id:"hopes",t:"夢と希望",by:"Toby Fox",m:"イントロ明けで一気に走り出す",hit:22.46,re:/^(?!.*field).*(hopes[\s_-]*(and|&)[\s_-]*dreams|夢と希望)/i,yt:"rB9NtfWenTs",guess:true,g:"依頼曲"},
  {id:"lucky",t:"Lucky Girl Syndrome",by:"ILLIT",m:"サビで年が明ける",hit:35.41,yh:38.8,re:/lucky[\s_-]*girl/i,yt:"UCmgGZbfjmk",g:"依頼曲"},
  {id:"portals",t:"Portals",by:"Alan Silvestri",m:"「アッセンブル」の瞬間（アベンジャーズ／エンドゲーム）",hit:120,re:/portals/i,yt:"F_mhWxOjxp4",guess:true,g:"依頼曲"},
+ {id:"bonnou",t:"BONNOU KING",by:"YJMukbang",m:"決めフレーズで年が明ける",hit:176,re:/bonnou|煩悩/i,yt:"UlPdZPQtTc0",guess:true,g:"依頼曲"},
  {id:"own",t:"ほかの曲",m:"好きな動画やmp3で、位置も自分で決める",hit:30,g:"自分で選ぶ"}
 ];
 const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem("tk_"+k));return v??d}catch{return d}};
@@ -336,8 +339,8 @@ async function update(){
  $("yt").hidden=md!=="yt";document.body.classList.toggle("video",md==="yt");if(md==="yt")Y.load(ytOf(s));else Y.stop();
  buttons();
  $("adj").textContent=st.adj===0?"なし":Math.abs(st.adj)+"ms "+(st.adj>0?"早く":"遅く");
- $("hit").textContent=pos(hitOf(s));
- if(md==="yt")$("tnote").textContent=s.guess&&st.hits[hk(s)]==null&&ytOf(s)===s.yt?"この曲の位置は目安です。試聴して、いちばん熱いところに合わせてください。動画を流しながら下のボタンを押しても決められます。":"試聴するか、動画を流しながら下のボタンを押して、いちばん熱いところに合わせられます。";
+ $("hit").value=pos(hitOf(s));
+ if(md==="yt")$("tnote").textContent=s.guess&&st.hits[hk(s)]==null&&ytOf(s)===s.yt?"この曲の位置は目安です。試聴して、ズレていたら時間を直接入れるか、動画を流しながら下のボタンを押してください。":"「2:56」のように時間を直接入れるか、動画を流しながら下のボタンを押して決められます。";
  if(st.files[s.id]){
   $("tnote").textContent="読み込み中…";let b;try{b=await bufOf(s)}catch{b=null}
   if(mine!==up)return;
@@ -351,6 +354,10 @@ function wave(b,h){
  for(let i=0;i<n;i++){let m=0;for(let j=0;j<z;j+=16){const v=Math.abs(d[i*z+j]);if(v>m)m=v}const y=Math.max(2,m*(H-14));g.fillStyle=i*3<hx?"rgba(255,243,220,.42)":"#FF8A00";g.fillRect(i*3,(H-y)/2,2,y)}
  g.fillStyle="#FFF3DC";g.fillRect(hx-1,0,2,H)}
 function setHit(v){const s=cur(),b=st.buf[s.id];v=Math.max(0,Math.min(v,(b?b.duration:7200)-.1));st.hits[hk(s)]=Math.round(v*100)/100;put("hits",st.hits);update()}
+// 「2:56」「176」「2分56秒」、全角も受ける
+$("hit").onfocus=e=>e.target.select();
+$("hit").onchange=e=>{const t=e.target.value.normalize("NFKC").trim().replace(/分/,":").replace(/秒$/,""),m=t.match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/);m?setHit((+m[1]||0)*60+ +m[2]):update()};
+$("hit").onkeydown=e=>{if(e.key==="Enter")e.target.blur()};
 $("nowh").onclick=()=>{if(!Y.primed||Y.vb==null){$("tnote").textContent="動画を再生しながら、来てほしい瞬間に押してください。";return}setHit(Y.vb+Date.now()/1000)};
 $("wave").onclick=e=>{const b=st.buf[st.sel];if(b)setHit(e.offsetX/$("wave").clientWidth*b.duration)};
 document.querySelectorAll("[data-h]").forEach(x=>x.onclick=()=>setHit(hitOf(cur())+ +x.dataset.h));
@@ -421,7 +428,7 @@ document.addEventListener("click",()=>{if(st.armed&&ctx&&ctx.state!=="running")c
 /* ---- VFX ---- */
 const FX=(()=>{
  const bg=$("stars"),ft=$("fx"),B=bg.getContext("2d"),F=ft.getContext("2d"),R=Math.random,TAU=6.2832,root=document.documentElement;
- const PAL={count:["#FF8A00","#FFD36B","#FFF3DC","dot"],pigstep:["#FF5A1F","#FFB21C","#C9281A","sq"],seek:["#FF2A14","#FFD9B0","#B0160C","line"],mega:["#35E6FF","#FFE93B","#FFFFFF","sq"],portals:["#FFC34D","#5AB0FF","#E8413A","line"],lucky:["#86E05A","#FFB8DC","#FFF3A8","dot"],hopes:["#FF6AD5","#6AE4FF","#FFE76A","dot"],petty:["#FFB03A","#FF7A3C","#7FC4FF","dot"],vivant:["#FFC766","#E2481A","#FFF0C8","sand"],m83:["#FF7AC6","#7AD8FF","#9C8CFF","dot"],ticking:["#7DFFB2","#E9FFF3","#FF6A4D","tick"],tickbb:["#FF4D8D","#FFD0E2","#7DFFB2","tick"],own:["#FF8A00","#9C8CFF","#FFF3DC","dot"]};
+ const PAL={count:["#FF8A00","#FFD36B","#FFF3DC","dot"],pigstep:["#FF5A1F","#FFB21C","#C9281A","sq"],seek:["#FF2A14","#FFD9B0","#B0160C","line"],mega:["#35E6FF","#FFE93B","#FFFFFF","sq"],bonnou:["#FF5A3C","#FFC24B","#FFF0D0","sand"],portals:["#FFC34D","#5AB0FF","#E8413A","line"],lucky:["#86E05A","#FFB8DC","#FFF3A8","dot"],hopes:["#FF6AD5","#6AE4FF","#FFE76A","dot"],petty:["#FFB03A","#FF7A3C","#7FC4FF","dot"],vivant:["#FFC766","#E2481A","#FFF0C8","sand"],m83:["#FF7AC6","#7AD8FF","#9C8CFF","dot"],ticking:["#7DFFB2","#E9FFF3","#FF6A4D","tick"],tickbb:["#FF4D8D","#FFD0E2","#7DFFB2","tick"],own:["#FF8A00","#9C8CFF","#FFF3DC","dot"]};
  let W=0,H=0,last=0,sec=-1,since=0,next=0,shoot=4,warp=0,boom=0,low=0,peak=0,shake=0;
  const star=[...Array(170)].map(()=>({a:R()*TAU,d:.05+R()*1.1,z:.15+R()*.85,o:R()>.86,k:R()*TAU})),amb=[...Array(46)].map(()=>({x:R(),y:R(),z:.3+R()*.7,k:R()*TAU}));
  const SW=()=>document.querySelector(".show").offsetWidth;let c1="",P=[],Q=[],rings=[],rockets=[],sh=[]; // P=奥の粒 Q=手前の粒
