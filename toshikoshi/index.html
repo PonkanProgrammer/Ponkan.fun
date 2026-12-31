@@ -177,6 +177,7 @@ ul.tips{padding-left:1.2em}.tips li{margin:6px 0}
       <canvas id="wave" role="img" aria-label="曲の波形。タップした位置が0時に来ます"></canvas>
       <div class="row nudge"><button type="button" data-h="-1">−1秒</button><button type="button" data-h="-.05">−0.05</button><output id="hit"></output><button type="button" data-h=".05">＋0.05</button><button type="button" data-h="1">＋1秒</button></div>
       <div class="row"><button type="button" id="pre">ここを試聴</button><button type="button" id="reset">元に戻す</button></div>
+      <div class="row" id="nowr" hidden><button type="button" id="nowh">いま鳴っている所を0時にする</button></div>
     </section>
 
     <h2>mp3で流す</h2>
@@ -207,7 +208,8 @@ const SONGS=[
  {id:"petty",t:"Love Is a Long Road",by:"Tom Petty",m:"バンドがドン！と入る",hit:16.60,len:247,re:/long[\s_-]*road/i,yt:"xAgUYyosqVM"},
  {id:"vivant",t:"VIVANT メインテーマ",by:"千住明",m:"最後のジャーン！",hit:263.75,len:275.5,re:/vivant/i,yt:"MuGFcUggtDs"},
  {id:"m83",t:"Midnight City",by:"M83（公式MV版）",m:"ビートが戻って爆上がり",hit:162.43,len:243.3,re:/midnight[\s_-]*city/i,yt:"dX3k_QDnzHE"},
- {id:"ticking",t:"TICKING（Sped Up版）",by:"TIN",m:"ドロップ",hit:49.01,len:229.4,re:/ticking/i,yt:"I3iIlc8lfYs"},
+ {id:"ticking",t:"TICKING（Sped Up版）",by:"TIN",m:"ドロップ",hit:49.01,len:229.4,re:/^(?!.*(bass|boost)).*ticking/i,yt:"I3iIlc8lfYs"},
+ {id:"tickbb",t:"TICKING（Bass Boosted）",by:"TIN",m:"重低音ドロップ",hit:51.27,len:240,re:/ticking/i,yt:"ZQlQklqfegs",guess:true},
  {id:"own",t:"ほかの曲",m:"好きな動画やmp3で、位置も自分で決める",hit:30}
 ];
 const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem("tk_"+k));return v??d}catch{return d}};
@@ -322,7 +324,7 @@ function list(){
 let up=0;
 async function update(){
  const s=cur(),mine=++up,md=modeOf(s);list();
- $("tune").hidden=md!=="mp3"&&md!=="yt";$("wave").hidden=md!=="mp3";
+ $("tune").hidden=md!=="mp3"&&md!=="yt";$("wave").hidden=md!=="mp3";$("nowr").hidden=md!=="yt";
  $("url").hidden=s.id==="count"||md==="mp3";
  $("urlh").textContent=md==="yt"?"別の動画を使う":"YouTubeのURLを入れる";
  $("urln").textContent=s.id==="ticking"?"長さが3:49のSped Up版を使うと、位置がそのまま合います。":s.id==="pigstep"?"長さが2:29〜2:30のStereo Mix版を使うと、位置がそのまま合います。":"動画によって曲の始まりが違うので、下の「0時に来る位置」で合わせてください。";
@@ -330,7 +332,7 @@ async function update(){
  buttons();
  $("adj").textContent=st.adj===0?"なし":Math.abs(st.adj)+"ms "+(st.adj>0?"早く":"遅く");
  $("hit").textContent=pos(hitOf(s));
- if(md==="yt")$("tnote").textContent="試聴して、いちばん熱いところに合わせられます。";
+ if(md==="yt")$("tnote").textContent=s.guess&&st.hits[hk(s)]==null&&ytOf(s)===s.yt?"この曲の位置は目安です。試聴して、ドロップに合わせてください。動画を流しながら下のボタンを押しても決められます。":"試聴するか、動画を流しながら下のボタンを押して、いちばん熱いところに合わせられます。";
  if(st.files[s.id]){
   $("tnote").textContent="読み込み中…";let b;try{b=await bufOf(s)}catch{b=null}
   if(mine!==up)return;
@@ -344,6 +346,7 @@ function wave(b,h){
  for(let i=0;i<n;i++){let m=0;for(let j=0;j<z;j+=16){const v=Math.abs(d[i*z+j]);if(v>m)m=v}const y=Math.max(2,m*(H-14));g.fillStyle=i*3<hx?"rgba(255,243,220,.42)":"#FF8A00";g.fillRect(i*3,(H-y)/2,2,y)}
  g.fillStyle="#FFF3DC";g.fillRect(hx-1,0,2,H)}
 function setHit(v){const s=cur(),b=st.buf[s.id];v=Math.max(0,Math.min(v,(b?b.duration:7200)-.1));st.hits[hk(s)]=Math.round(v*100)/100;put("hits",st.hits);update()}
+$("nowh").onclick=()=>{if(!Y.primed||Y.vb==null){$("tnote").textContent="動画を再生しながら、来てほしい瞬間に押してください。";return}setHit(Y.vb+Date.now()/1000)};
 $("wave").onclick=e=>{const b=st.buf[st.sel];if(b)setHit(e.offsetX/$("wave").clientWidth*b.duration)};
 document.querySelectorAll("[data-h]").forEach(x=>x.onclick=()=>setHit(hitOf(cur())+ +x.dataset.h));
 document.querySelectorAll("[data-a]").forEach(x=>x.onclick=()=>{st.adj=Math.max(-1000,Math.min(1000,st.adj+ +x.dataset.a));put("adj",st.adj);update()});
@@ -413,12 +416,12 @@ document.addEventListener("click",()=>{if(st.armed&&ctx&&ctx.state!=="running")c
 /* ---- VFX ---- */
 const FX=(()=>{
  const bg=$("stars"),ft=$("fx"),B=bg.getContext("2d"),F=ft.getContext("2d"),R=Math.random,TAU=6.2832,root=document.documentElement;
- const PAL={count:["#FF8A00","#FFD36B","#FFF3DC","dot"],pigstep:["#FF5A1F","#FFB21C","#C9281A","sq"],seek:["#FF2A14","#FFD9B0","#B0160C","line"],mega:["#35E6FF","#FFE93B","#FFFFFF","sq"],petty:["#FFB03A","#FF7A3C","#7FC4FF","dot"],vivant:["#FFC766","#E2481A","#FFF0C8","sand"],m83:["#FF7AC6","#7AD8FF","#9C8CFF","dot"],ticking:["#7DFFB2","#E9FFF3","#FF6A4D","tick"],own:["#FF8A00","#9C8CFF","#FFF3DC","dot"]};
+ const PAL={count:["#FF8A00","#FFD36B","#FFF3DC","dot"],pigstep:["#FF5A1F","#FFB21C","#C9281A","sq"],seek:["#FF2A14","#FFD9B0","#B0160C","line"],mega:["#35E6FF","#FFE93B","#FFFFFF","sq"],petty:["#FFB03A","#FF7A3C","#7FC4FF","dot"],vivant:["#FFC766","#E2481A","#FFF0C8","sand"],m83:["#FF7AC6","#7AD8FF","#9C8CFF","dot"],ticking:["#7DFFB2","#E9FFF3","#FF6A4D","tick"],tickbb:["#FF4D8D","#FFD0E2","#7DFFB2","tick"],own:["#FF8A00","#9C8CFF","#FFF3DC","dot"]};
  let W=0,H=0,last=0,sec=-1,since=0,next=0,shoot=4,warp=0,boom=0,low=0,peak=0,shake=0;
  const star=[...Array(170)].map(()=>({a:R()*TAU,d:.05+R()*1.1,z:.15+R()*.85,o:R()>.86,k:R()*TAU})),amb=[...Array(46)].map(()=>({x:R(),y:R(),z:.3+R()*.7,k:R()*TAU}));
  const SW=()=>document.querySelector(".show").offsetWidth;let c1="",P=[],Q=[],rings=[],rockets=[],sh=[]; // P=奥の粒 Q=手前の粒
  const spec=new Uint8Array(2048),NB=16,LV=new Float32Array(NB),MX=new Float32Array(NB).fill(.5),CAP=new Float32Array(NB),data={},vz=$("viz"),V=vz.getContext("2d");
- const load=s=>{if(s.id in data||!["seek","mega","petty","vivant","m83","ticking"].includes(s.id))return;data[s.id]=null;fetch("viz/"+s.id+".bin").then(x=>x.ok?x.arrayBuffer():null).then(b=>{data[s.id]=b&&new Uint8Array(b)}).catch(()=>{})};
+ const load=s=>{if(s.id in data||!["seek","mega","petty","vivant","m83","ticking","tickbb"].includes(s.id))return;data[s.id]=null;fetch("viz/"+s.id+".bin").then(x=>x.ok?x.arrayBuffer():null).then(b=>{data[s.id]=b&&new Uint8Array(b)}).catch(()=>{})};
  function levels(dt){ // いま鳴っている音の強さを16の高さに分ける
   const s=cur(),yt=modeOf(s)==="yt";let on=false;const t=new Float32Array(NB);
   if(yt){if(ytOf(s)===s.yt){load(s);const d=data[s.id];if(d&&Y.vb!=null){const f=(Y.vb+Date.now()/1000)*20,i=Math.floor(f),u=f-i;if(i>=0&&(i+2)*NB<=d.length){on=true;for(let k=0;k<NB;k++)t[k]=(d[i*NB+k]*(1-u)+d[(i+1)*NB+k]*u)/255}}}}
